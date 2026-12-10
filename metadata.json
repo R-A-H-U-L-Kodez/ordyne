@@ -1,0 +1,6 @@
+{
+  "name": "OpsPulse",
+  "description": "Your AI control room — monitoring agents, costs, and compliance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

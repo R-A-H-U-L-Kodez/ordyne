@@ -1,0 +1,105 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    font-family: 'Poppins', 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #171B1E;
+    color-scheme: light;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: #171B1E;
+    font-family: 'Poppins', 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: 'Outfit', 'Poppins', sans-serif;
+  }
+}
+
+.font-display {
+  font-family: 'Outfit', 'Poppins', sans-serif;
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp frosted glass surfaces matching the original dashboard look */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 8px 30px -8px rgba(24, 58, 68, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.glass-panel-soft {
+  background: rgba(255, 255, 255, 0.44);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.66);
+  box-shadow: 0 8px 28px -8px rgba(24, 58, 68, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.glass-inner {
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+}
+
+.glass-pill {
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2px 10px -2px rgba(24, 50, 60, 0.05);
+}
+
+@keyframes pulseSoft {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.86);
+  }
+}
+
+.live-dot-pulse {
+  animation: pulseSoft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot-pulse {
+    animation: none;
+  }
+}
+
+/* Always keep React Flow / Ripple dependency graph in Ordyne's crisp light theme */
+.react-flow,
+.react-flow.light {
+  color-scheme: light !important;
+  --xy-background-color: #F6F9F9;
+  --xy-background-color-default: #F6F9F9;
+  --xy-node-background-color-default: #FFFFFF;
+  --xy-edge-label-background-color-default: #F6F9F9;
+  --xy-controls-button-background-color-default: #FFFFFF;
+  --xy-controls-button-color-default: #171B1E;
+}
+
+.react-flow__background {
+  background-color: #F6F9F9 !important;
+}
+
