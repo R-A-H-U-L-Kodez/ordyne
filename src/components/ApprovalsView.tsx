@@ -4,7 +4,7 @@ import {
   Search,
   RotateCcw,
   SlidersHorizontal,
-  Waves,
+  Cpu,
   AlertTriangle,
 } from 'lucide-react';
 import {
@@ -40,6 +40,10 @@ interface ApprovalsViewProps {
     comment: string
   ) => void;
   onInspectRipple: (taskId: string, approvalId: string) => void;
+  focusedApprovalRequest?: { id: string; nonce: number } | null;
+  onConsumeFocusedApproval?: () => void;
+  teamDirectory?: string[];
+  primaryUserName?: string;
 }
 
 type QuickFilterKey = 'all' | 'pending' | 'overdue' | 'approved' | 'rejected';
@@ -72,6 +76,10 @@ export const ApprovalsView: React.FC<ApprovalsViewProps> = ({
   onCreateApproval,
   onDecision,
   onInspectRipple,
+  focusedApprovalRequest,
+  onConsumeFocusedApproval,
+  teamDirectory,
+  primaryUserName,
 }) => {
   const [quickFilter, setQuickFilter] = useState<QuickFilterKey>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -194,6 +202,20 @@ export const ApprovalsView: React.FC<ApprovalsViewProps> = ({
     searchQuery,
     sortBy,
   ]);
+
+  useEffect(() => {
+    if (!focusedApprovalRequest) return;
+    if (allEnriched.some((item) => item.id === focusedApprovalRequest.id)) {
+      setQuickFilter('all');
+      setSearchQuery('');
+      setCategoryFilter('All');
+      setProjectFilter('All');
+      setRequesterFilter('All');
+      setDateFilter('All Dates');
+      setSelectedApprovalId(focusedApprovalRequest.id);
+    }
+    onConsumeFocusedApproval?.();
+  }, [focusedApprovalRequest, allEnriched]);
 
   // Keep the right 60% detail pane automatically synced to a valid item in the inbox
   useEffect(() => {
@@ -716,7 +738,7 @@ export const ApprovalsView: React.FC<ApprovalsViewProps> = ({
 
                       {rippleCount > 0 && isApprovalPendingState(item.status) && (
                         <span className="inline-flex items-center gap-1 font-medium text-[#0F766E] whitespace-nowrap">
-                          <Waves className="h-3 w-3 shrink-0" />
+                          <Cpu className="h-3 w-3 shrink-0" />
                           <span>{rippleCount} downstream</span>
                         </span>
                       )}
@@ -747,6 +769,8 @@ export const ApprovalsView: React.FC<ApprovalsViewProps> = ({
         open={createOpen}
         projects={scopedProjects}
         defaultProjectId={projectFilter !== 'All' ? projectFilter : scopedProjects[0]?.id}
+        teamDirectory={teamDirectory}
+        primaryUserName={primaryUserName}
         onClose={() => setCreateOpen(false)}
         onCreateApproval={handleCreateAndSelect}
       />

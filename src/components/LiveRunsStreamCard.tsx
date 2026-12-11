@@ -4,9 +4,6 @@ import {
   Zap,
   ClipboardCheck,
   ArrowRight,
-  Link2,
-  ChevronLeft,
-  ChevronRight,
   ShieldAlert,
   Wrench,
   FlaskConical,
@@ -22,6 +19,7 @@ interface LiveRunsStreamCardProps {
   disruptions?: RippleDisruptionEvent[];
   onInspectDisruption?: (disruptionId: string) => void;
   onSimulateDisruption?: (disruptionId: string) => void;
+  onOpenIntelligence?: () => void;
 }
 
 interface OperationalInsight {
@@ -29,7 +27,6 @@ interface OperationalInsight {
   disruptionId?: string;
   lead: string;
   detail: string;
-  basis: string;
   impactLabel: string;
   impactTone: 'amber' | 'coral' | 'teal';
   chain: {
@@ -58,7 +55,6 @@ function mapDisruptionToInsight(d: RippleDisruptionEvent): OperationalInsight {
     disruptionId: d.id,
     lead: `${d.title} (${d.projectName}).`,
     detail: d.summary,
-    basis: `Linked to ${d.projectId} ${d.categoryLabel.toLowerCase()} dependencies and site milestones.`,
     impactLabel: `+${d.liveDelayDays}d projected impact`,
     impactTone: tone,
     chain: [
@@ -89,6 +85,7 @@ export const LiveRunsStreamCard: React.FC<LiveRunsStreamCardProps> = ({
   disruptions,
   onInspectDisruption,
   onSimulateDisruption,
+  onOpenIntelligence,
 }) => {
   const insights = useMemo<OperationalInsight[]>(() => {
     if (disruptions && disruptions.length > 0) {
@@ -97,14 +94,13 @@ export const LiveRunsStreamCard: React.FC<LiveRunsStreamCardProps> = ({
     return [
       {
         id: 'nominal-ops',
-        lead: 'All monitored site schedules are currently aligned with baseline.',
-        detail: 'No active upstream procurement or resource disruptions detected.',
-        basis: 'Derived from live Ripple dependency checks.',
+        lead: 'All monitored operating schedules are currently aligned with baseline.',
+        detail: 'No active upstream supply or resource disruptions detected.',
         impactLabel: 'Nominal operations',
         impactTone: 'teal',
         chain: [
-          { label: 'Procurement', meta: 'On time', icon: Truck },
-          { label: 'Site Execution', meta: 'Active', icon: Zap },
+          { label: 'Supply Chain', meta: 'On time', icon: Truck },
+          { label: 'Operations', meta: 'Active', icon: Zap },
           { label: 'Milestones', meta: 'On track', icon: ClipboardCheck },
         ],
       },
@@ -112,6 +108,7 @@ export const LiveRunsStreamCard: React.FC<LiveRunsStreamCardProps> = ({
   }, [disruptions]);
 
   const [insightIndex, setInsightIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
     if (insightIndex >= insights.length) {
@@ -119,15 +116,16 @@ export const LiveRunsStreamCard: React.FC<LiveRunsStreamCardProps> = ({
     }
   }, [insightIndex, insights.length]);
 
+  // Auto-cycle through insights one by one on its own (pauses on hover/focus)
+  useEffect(() => {
+    if (insights.length <= 1 || isPaused) return;
+    const timer = window.setInterval(() => {
+      setInsightIndex((prev) => (prev + 1) % insights.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [insights.length, isPaused]);
+
   const current = insights[insightIndex] ?? insights[0];
-
-  const handlePrev = () => {
-    setInsightIndex((prev) => (prev === 0 ? insights.length - 1 : prev - 1));
-  };
-
-  const handleNext = () => {
-    setInsightIndex((prev) => (prev + 1) % insights.length);
-  };
 
   const handleInspect = () => {
     if (current.disruptionId && onInspectDisruption) {
@@ -149,42 +147,72 @@ export const LiveRunsStreamCard: React.FC<LiveRunsStreamCardProps> = ({
   return (
     <section
       aria-label={title}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocus={() => setIsPaused(true)}
+      onBlur={() => setIsPaused(false)}
       className="glass-panel rounded-[22px] p-5 flex flex-col justify-between"
     >
       {/* Header Row */}
       <div className="mb-3.5 flex items-center justify-between gap-3">
-        <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 min-w-0">
-          <h2 className="text-[13.5px] font-semibold tracking-[-0.01em] text-[#171B1E]">
-            {title}
-          </h2>
+        <div className="flex items-center gap-2 min-w-0">
+          {onOpenIntelligence ? (
+            <button
+              type="button"
+              onClick={onOpenIntelligence}
+              className="inline-flex items-center gap-2 text-[13.5px] font-semibold tracking-[-0.01em] text-[#171B1E] hover:text-[#0F766E] transition-colors cursor-pointer"
+            >
+              <img
+                src="/assets/ordyne-mark.png"
+                alt="Ordyne"
+                draggable={false}
+                className="h-[18px] w-[18px] shrink-0 object-contain select-none"
+              />
+              <span>{title}</span>
+            </button>
+          ) : (
+            <div className="inline-flex items-center gap-2">
+              <img
+                src="/assets/ordyne-mark.png"
+                alt="Ordyne"
+                draggable={false}
+                className="h-[18px] w-[18px] shrink-0 object-contain select-none"
+              />
+              <h2 className="text-[13.5px] font-semibold tracking-[-0.01em] text-[#171B1E]">
+                {title}
+              </h2>
+            </div>
+          )}
         </div>
 
-        {/* Subtle Insight Switcher */}
-        <div className="flex items-center gap-1 shrink-0">
-          <span className="mr-1 text-[11px] text-[#667178] tabular-nums">
-            {insightIndex + 1}/{insights.length}
-          </span>
-          <button
-            type="button"
-            onClick={handlePrev}
-            aria-label="Previous insight"
-            className="flex h-6 w-6 items-center justify-center rounded-full bg-white/70 hover:bg-white border border-white/80 text-[#3B464D] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#248A84]"
+        {/* Insight Indicator Dots */}
+        {insights.length > 1 && (
+          <div
+            className="flex items-center gap-1.5 shrink-0"
+            aria-label="Insight indicator"
           >
-            <ChevronLeft className="h-3.5 w-3.5 stroke-[2]" />
-          </button>
-          <button
-            type="button"
-            onClick={handleNext}
-            aria-label="Next insight"
-            className="flex h-6 w-6 items-center justify-center rounded-full bg-white/70 hover:bg-white border border-white/80 text-[#3B464D] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#248A84]"
-          >
-            <ChevronRight className="h-3.5 w-3.5 stroke-[2]" />
-          </button>
-        </div>
+            {insights.map((item, idx) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setInsightIndex(idx)}
+                aria-label={`Show insight ${idx + 1}`}
+                className={`h-[5px] rounded-full transition-all duration-300 cursor-pointer ${
+                  idx === insightIndex
+                    ? 'w-3.5 bg-[#0F766E]'
+                    : 'w-[5px] bg-[#94A3A8]/55 hover:bg-[#64747A]'
+                }`}
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Main Frosted Insight Canvas */}
-      <div className="glass-inner relative flex-1 overflow-hidden rounded-[16px] p-4 sm:p-4.5 flex flex-col justify-between gap-4">
+      <div
+        key={current.id}
+        className="glass-inner insight-fade-in relative flex-1 overflow-hidden rounded-[16px] p-4 sm:p-4.5 flex flex-col justify-between gap-4"
+      >
         {/* Subtle Intelligence Ambient Glow */}
         <div
           aria-hidden="true"
@@ -213,7 +241,7 @@ export const LiveRunsStreamCard: React.FC<LiveRunsStreamCardProps> = ({
                   className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#52525B] hover:text-[#0F766E] transition-colors cursor-pointer"
                 >
                   <FlaskConical className="h-3 w-3" />
-                  <span>Simulate</span>
+                  <span>Foresight</span>
                 </button>
               )}
               <button
@@ -271,17 +299,6 @@ export const LiveRunsStreamCard: React.FC<LiveRunsStreamCardProps> = ({
             );
           })}
         </div>
-      </div>
-
-      {/* Footer Basis Attribution */}
-      <div className="mt-3 flex items-center justify-between gap-3 px-0.5 text-[11.5px] text-[#556168]">
-        <div className="flex items-center gap-1.5 min-w-0">
-          <Link2 className="h-3.5 w-3.5 shrink-0 text-[#248A84] stroke-[2]" />
-          <span className="truncate">{current.basis}</span>
-        </div>
-        <span className="hidden sm:inline-block shrink-0 text-[11px] text-[#6B767D]">
-          Live Ripple engine
-        </span>
       </div>
     </section>
   );

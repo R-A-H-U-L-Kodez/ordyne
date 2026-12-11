@@ -6,11 +6,11 @@ import {
   Calendar,
   Check,
   Edit3,
-  HardHat,
+  Briefcase,
   Phone,
   Plus,
   Trash2,
-  Waves,
+  Cpu,
   Wrench,
 } from 'lucide-react';
 import {
@@ -200,7 +200,7 @@ export const ResourceDetailDrawer: React.FC<ResourceDetailDrawerProps> = ({
               ) : resource.kind === 'Equipment' ? (
                 <Wrench className="h-4 w-4" />
               ) : (
-                <HardHat className="h-4 w-4" />
+                <Briefcase className="h-4 w-4" />
               )}
             </span>
 
@@ -210,7 +210,7 @@ export const ResourceDetailDrawer: React.FC<ResourceDetailDrawerProps> = ({
                   {resource.code}
                 </span>
                 <span aria-hidden="true">·</span>
-                <span>{resource.kind}</span>
+                <span>{resource.kind === 'Contractors' ? 'Service Partner' : resource.kind}</span>
                 <span aria-hidden="true">·</span>
                 <span
                   className={`font-medium ${
@@ -233,10 +233,10 @@ export const ResourceDetailDrawer: React.FC<ResourceDetailDrawerProps> = ({
               </h2>
               <p className="text-[12px] text-[#52525B]">
                 {resource.kind === 'People'
-                  ? `${resource.role ?? 'Site Engineer'} · ${resource.crewSize ?? 1} personnel team`
+                  ? `${resource.role ?? 'Operations Specialist'} · ${resource.crewSize ?? 1} personnel team`
                   : resource.kind === 'Equipment'
-                  ? `${resource.equipmentCategory ?? 'Plant'} · ${resource.unitCount ?? 1} fleet units · Condition: ${resource.condition ?? 'Good'}`
-                  : `${resource.trade ?? 'Trade Contractor'} · ${resource.workforceSize ?? 0} workers · Contract: ${resource.contractStatus ?? 'Active'}`}
+                  ? `${resource.equipmentCategory ?? 'Equipment'} · ${resource.unitCount ?? 1} fleet units · Condition: ${resource.condition ?? 'Good'}`
+                  : `${resource.trade ?? 'Service Partner'} · ${resource.workforceSize ?? 0} specialists · Contract: ${resource.contractStatus ?? 'Active'}`}
               </p>
             </div>
           </div>
@@ -562,7 +562,7 @@ export const ResourceDetailDrawer: React.FC<ResourceDetailDrawerProps> = ({
           <section className="rounded-[16px] border border-[#CBE0DC] bg-white/88 p-4 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 text-[13px] font-medium text-[#171B1E]">
-                <Waves className="h-4 w-4 text-[#0F766E]" />
+                <Cpu className="h-4 w-4 text-[#0F766E]" />
                 <span>Operational Work Affected</span>
               </div>
               {resource.affectedTasks.length > 0 && (
@@ -571,7 +571,7 @@ export const ResourceDetailDrawer: React.FC<ResourceDetailDrawerProps> = ({
                   onClick={() => onInspectRipple(resource.affectedTasks[0].id)}
                   className="inline-flex h-7 items-center gap-1 rounded-full bg-[#0F766E] hover:bg-[#0D655E] px-3 text-[11px] font-medium text-white transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <Waves className="h-3 w-3" />
+                  <Cpu className="h-3 w-3" />
                   <span>Inspect Ripple</span>
                 </button>
               )}

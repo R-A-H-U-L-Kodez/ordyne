@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { X, AlertTriangle, ArrowRight, Waves } from 'lucide-react';
+import { X, AlertTriangle, ArrowRight, Cpu } from 'lucide-react';
 import { BLOCKER_REASONS, BlockerReason } from '../data/operationsData';
 import { EnrichedTask, computeDownstreamRipple } from '../data/operationsEngine';
 
@@ -165,7 +165,7 @@ export const BlockerReasonModal: React.FC<BlockerReasonModalProps> = ({
               onClick={() => onConfirmBlocker(selectedReason, true)}
               className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#0F766E] hover:bg-[#0D655E] px-4 text-[12px] font-medium text-white shadow-[0_6px_16px_-4px_rgba(15,118,110,0.4)] transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Waves className="h-3.5 w-3.5" />
+              <Cpu className="h-3.5 w-3.5" />
               <span>Save & Inspect Ripple</span>
             </button>
           </div>

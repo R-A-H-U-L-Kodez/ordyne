@@ -12,6 +12,8 @@ interface CreateTaskModalProps {
   open: boolean;
   projects: ConstructionProject[];
   defaultProjectId?: string;
+  teamDirectory?: string[];
+  primaryUserName?: string;
   onClose: () => void;
   onCreateTask: (input: {
     projectId: string;
@@ -29,14 +31,18 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
   open,
   projects,
   defaultProjectId,
+  teamDirectory,
+  primaryUserName = CURRENT_USER_NAME,
   onClose,
   onCreateTask,
 }) => {
+  const assigneeOptions =
+    teamDirectory && teamDirectory.length > 0 ? teamDirectory : SITE_TEAM_DIRECTORY;
   const initialProject = defaultProjectId ?? projects[0]?.id ?? '';
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [projectId, setProjectId] = useState(initialProject);
-  const [assignee, setAssignee] = useState(CURRENT_USER_NAME);
+  const [assignee, setAssignee] = useState(primaryUserName);
   const [priority, setPriority] = useState<ProjectTask['priority']>('High');
   const [startDate, setStartDate] = useState(TODAY_ISO);
   const [dueDate, setDueDate] = useState('2026-12-15');
@@ -48,13 +54,13 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
     setTitle('');
     setDescription('');
     setProjectId(defaultProjectId ?? projects[0]?.id ?? '');
-    setAssignee(CURRENT_USER_NAME);
+    setAssignee(primaryUserName);
     setPriority('High');
     setStartDate(TODAY_ISO);
     setDueDate('2026-12-15');
     setDependsOnIds([]);
     setError(null);
-  }, [open, defaultProjectId, projects]);
+  }, [open, defaultProjectId, projects, primaryUserName]);
 
   useEffect(() => {
     if (!open) return;
@@ -171,7 +177,7 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
                   setTitle(e.target.value);
                   setError(null);
                 }}
-                placeholder="e.g., Floor 7 fire-fighting sprinkler pressure test"
+                placeholder="e.g., Line A automated quality readiness check"
                 className="h-9 w-full rounded-[10px] border border-white/95 bg-white/85 px-3 text-[12.5px] text-[#171B1E] placeholder:text-[#8E98A0] focus:border-[#0F766E] focus:bg-white focus:outline-none"
               />
             </div>
@@ -185,7 +191,7 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
                 rows={2}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Scope, inspection criteria, or site zone notes..."
+                placeholder="Scope, quality criteria, or facility zone notes..."
                 className="w-full rounded-[10px] border border-white/95 bg-white/85 px-3 py-2 text-[12.5px] text-[#171B1E] placeholder:text-[#8E98A0] focus:border-[#0F766E] focus:bg-white focus:outline-none resize-none"
               />
             </div>
@@ -216,7 +222,7 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
                   fullWidth
                   value={assignee}
                   onChange={(val) => setAssignee(val)}
-                  options={SITE_TEAM_DIRECTORY.map((person) => ({
+                  options={assigneeOptions.map((person) => ({
                     value: person,
                     label: person,
                   }))}

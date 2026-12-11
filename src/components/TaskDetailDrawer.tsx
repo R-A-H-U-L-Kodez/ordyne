@@ -4,7 +4,7 @@ import {
   AlertTriangle,
   ArrowRight,
   GitBranch,
-  Waves,
+  Cpu,
   Calendar,
   Building2,
   Clock,
@@ -31,6 +31,7 @@ interface TaskDetailDrawerProps {
   task: EnrichedTask | null;
   allTasks: EnrichedTask[];
   projects: ConstructionProject[];
+  teamDirectory?: string[];
   onClose: () => void;
   onSelectTask: (taskId: string) => void;
   onUpdateTask: (
@@ -53,6 +54,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
   task,
   allTasks,
   projects,
+  teamDirectory,
   onClose,
   onSelectTask,
   onUpdateTask,
@@ -112,11 +114,13 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
   }, [task, projects]);
 
   const assigneeOptions = useMemo(() => {
-    if (!task) return SITE_TEAM_DIRECTORY;
-    return SITE_TEAM_DIRECTORY.includes(task.assignee)
-      ? SITE_TEAM_DIRECTORY
-      : [task.assignee, ...SITE_TEAM_DIRECTORY];
-  }, [task]);
+    const baseDirectory =
+      teamDirectory && teamDirectory.length > 0 ? teamDirectory : SITE_TEAM_DIRECTORY;
+    if (!task) return baseDirectory;
+    return baseDirectory.includes(task.assignee)
+      ? baseDirectory
+      : [task.assignee, ...baseDirectory];
+  }, [task, teamDirectory]);
 
   if (!task) return null;
 
@@ -347,7 +351,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
                     onClick={() => onInspectRipple(task.id)}
                     className="inline-flex items-center gap-1 text-[12px] font-medium text-[#0F766E] hover:underline cursor-pointer whitespace-nowrap"
                   >
-                    <Waves className="h-3.5 w-3.5" />
+                    <Cpu className="h-3.5 w-3.5" />
                     <span>Inspect Ripple</span>
                   </button>
                 </div>
@@ -490,7 +494,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
                     onClick={() => onInspectRipple(task.id)}
                     className="inline-flex items-center gap-1 text-[12px] font-medium text-[#0F766E] hover:underline cursor-pointer whitespace-nowrap"
                   >
-                    <Waves className="h-3.5 w-3.5" />
+                    <Cpu className="h-3.5 w-3.5" />
                     <span>Inspect Ripple</span>
                   </button>
                 )}

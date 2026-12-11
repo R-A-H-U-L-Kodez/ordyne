@@ -224,24 +224,24 @@ export const getRippleDisruptionEvents = (
 
   const events: RippleDisruptionEvent[] = [];
 
-  // 1. Signature Demo Scenario: Electrical cable delivery delayed by 3 days (APX-201)
+  // 1. Signature Demo Scenario: Key component shipment delayed by 3 days (APX-201)
   const apx201 = projectById.get('APX-201');
   if (apx201) {
     const t1 = apx201.tasks.find((t) => t.id === 'APX-201-t1');
     const delay = computeTaskLiveDelay(t1, 3);
     events.push({
       id: 'disruption-cable-delay',
-      title: delay > 0 ? `Electrical cable delivery delayed by ${delay} days` : 'Electrical cable delivery cleared (back on schedule)',
-      shortLabel: 'Cable delivery delayed',
+      title: delay > 0 ? `Key component shipment delayed by ${delay} days` : 'Key component shipment cleared (back on schedule)',
+      shortLabel: 'Component shipment delayed',
       projectId: apx201.id,
       projectName: apx201.name,
       organisation: apx201.organisation,
       sourceNodeId: 'apx201-proc-cable',
       sourceRecordType: 'Procurement',
-      categoryLabel: 'Material delay',
+      categoryLabel: 'Supply delay',
       severity: delay > 0 ? 'critical' : 'warning',
       summary:
-        'Main power cable shipment from Polycab is delayed in transit; backup order with KEI Cables is awaiting approval.',
+        'Core component batch from Apex Components is delayed in transit; backup order with Nova Supply Co. is awaiting finance approval.',
       liveDelayDays: delay,
       isResolved: delay === 0,
       linkedTaskId: 'APX-201-t1',
@@ -259,8 +259,8 @@ export const getRippleDisruptionEvents = (
     events.push({
       id: 'disruption-hvac-approval',
       title: approvalPending
-        ? 'Purchase approval pending — Tower B cooling units'
-        : 'Cooling units purchase approval cleared',
+        ? 'Purchase approval pending — Automated sorting units'
+        : 'Automated sorting units purchase approval cleared',
       shortLabel: 'Purchase approval pending',
       projectId: apx204.id,
       projectName: apx204.name,
@@ -269,8 +269,7 @@ export const getRippleDisruptionEvents = (
       sourceRecordType: 'Purchase Approval',
       categoryLabel: 'Pending approval',
       severity: delay > 0 ? 'critical' : 'warning',
-      summary:
-        'Purchase order sign-off (APR-402 · ₹64.2 L) is holding up Blue Star cooling units and Floor 8 air-duct delivery.',
+      summary: `Purchase order sign-off (APR-402 · ${formatInrAmount(6420000)}) is holding up Kinetix Automation sorting units and Zone B conveyor delivery.`,
       liveDelayDays: delay,
       isResolved: delay === 0,
       linkedTaskId: 'APX-204-t1',
@@ -288,9 +287,9 @@ export const getRippleDisruptionEvents = (
     events.push({
       id: 'disruption-crane-conflict',
       title: hasConflict
-        ? 'Equipment double-booked — Main Tower Crane #02'
-        : 'Main Tower Crane #02 scheduling conflict resolved',
-      shortLabel: 'Equipment double-booked',
+        ? 'Shared specialist unit double-booked — Assembly Unit #02'
+        : 'Automated Assembly Unit #02 scheduling conflict resolved',
+      shortLabel: 'Shared unit double-booked',
       projectId: apx211.id,
       projectName: apx211.name,
       organisation: apx211.organisation,
@@ -299,7 +298,7 @@ export const getRippleDisruptionEvents = (
       categoryLabel: 'Resource conflict',
       severity: delay > 0 ? 'critical' : 'warning',
       summary:
-        'Main Tower Crane #02 is booked on two sites at the same time (Sector 3 Office Tower and Tower A) while night-shift approval APR-403 is pending.',
+        'Automated Assembly Unit #02 is booked across two hubs at once (Zone 3 Upgrade and Production Line A) while night-shift approval APR-403 is pending.',
       liveDelayDays: delay,
       isResolved: delay === 0,
       linkedTaskId: 'APX-211-t1',
@@ -308,7 +307,7 @@ export const getRippleDisruptionEvents = (
     });
   }
 
-  // 4. Equipment unavailable — Heavy Concrete Mixer #02 maintenance clash (APX-207)
+  // 4. Equipment unavailable — Packaging Line Unit #02 maintenance clash (APX-207)
   const apx207 = projectById.get('APX-207');
   if (apx207) {
     const mixer = resourceById.get('RES-E02');
@@ -319,9 +318,9 @@ export const getRippleDisruptionEvents = (
     events.push({
       id: 'disruption-mixer-unavailable',
       title: hasMaintClash
-        ? 'Equipment under repair — Concrete Mixer #02'
-        : 'Concrete Mixer #02 back in service',
-      shortLabel: 'Equipment under repair',
+        ? 'Critical equipment under maintenance — Packaging Unit #02'
+        : 'Packaging Line Unit #02 back in service',
+      shortLabel: 'Equipment maintenance clash',
       projectId: apx207.id,
       projectName: apx207.name,
       organisation: apx207.organisation,
@@ -330,7 +329,7 @@ export const getRippleDisruptionEvents = (
       categoryLabel: 'Maintenance clash',
       severity: delay > 0 ? 'warning' : 'warning',
       summary:
-        'Heavy Concrete Mixer #02 is scheduled for a 3-day repair (10–12 Dec) right during the Bandra courtyard floor pour.',
+        'Packaging Line Unit #02 is scheduled for a 3-day service window (10–12 Dec) right during the Plant B pilot production batch.',
       liveDelayDays: delay,
       isResolved: delay === 0,
       linkedTaskId: 'APX-207-t1',
@@ -339,7 +338,7 @@ export const getRippleDisruptionEvents = (
     });
   }
 
-  // 5. Safety & quality sign-off delayed (APX-218)
+  // 5. Compliance & quality sign-off delayed (APX-218)
   const apx218 = projectById.get('APX-218');
   if (apx218) {
     const apr405 = approvalById.get('APR-405');
@@ -349,18 +348,18 @@ export const getRippleDisruptionEvents = (
     events.push({
       id: 'disruption-qa-signoff',
       title: pendingQa
-        ? 'Safety sign-off delayed — Power & Utility Center'
-        : 'Power & Utility Center safety sign-off cleared',
-      shortLabel: 'Safety sign-off delayed',
+        ? 'Compliance sign-off delayed — Backup Power Hub'
+        : 'Backup Power Hub compliance sign-off cleared',
+      shortLabel: 'Compliance sign-off delayed',
       projectId: apx218.id,
       projectName: apx218.name,
       organisation: apx218.organisation,
       sourceNodeId: 'apx218-apr-qa',
       sourceRecordType: 'Purchase Approval',
-      categoryLabel: 'Quality check',
+      categoryLabel: 'Compliance audit',
       severity: delay > 0 ? 'warning' : 'warning',
       summary:
-        'Quality approval APR-405 for main power panels is holding up the site safety inspection and final power switch-on.',
+        'Compliance sign-off APR-405 for backup power control units is holding up regulatory inspection and facility go-live.',
       liveDelayDays: delay,
       isResolved: delay === 0,
       linkedTaskId: 'APX-218-t1',
@@ -368,7 +367,7 @@ export const getRippleDisruptionEvents = (
     });
   }
 
-  // 6. Vanguard Infra India scenario (VNG-305)
+  // 6. Crestline Global scenario (VNG-305)
   const vng305 = projectById.get('VNG-305');
   if (vng305) {
     const apr411 = approvalById.get('APR-411');
@@ -377,9 +376,9 @@ export const getRippleDisruptionEvents = (
     events.push({
       id: 'disruption-vng-strand',
       title: pendingPo
-        ? 'Bridge steel cables order delayed — Overpass'
-        : 'Bridge steel cables order cleared',
-      shortLabel: 'Bridge order delayed',
+        ? 'Vendor order approval delayed — Fleet Tracking Hardware'
+        : 'Fleet tracking hardware order cleared',
+      shortLabel: 'Hardware order delayed',
       projectId: vng305.id,
       projectName: vng305.name,
       organisation: vng305.organisation,
@@ -387,8 +386,7 @@ export const getRippleDisruptionEvents = (
       sourceRecordType: 'Purchase Approval',
       categoryLabel: 'Order approval',
       severity: delay > 0 ? 'critical' : 'warning',
-      summary:
-        'Order approval for heavy bridge support cables (APR-411 · ₹88.5 L) is overdue while the heavy track crane is scheduled for maintenance.',
+      summary: `Order approval for fleet telemetry hardware (APR-411 · ${formatInrAmount(8850000)}) is overdue while Mobile Diagnostics Unit #01 has a scheduled service overlap.`,
       liveDelayDays: delay,
       isResolved: delay === 0,
       linkedTaskId: 'VNG-305-t1',
@@ -438,7 +436,7 @@ const buildGraphBlueprint = (
   const resourceById = new Map(enrichedResources.map((r) => [r.id, r]));
   const taskById = new Map(project.tasks.map((t) => [t.id, t]));
 
-  // 1. SIGNATURE DEMO SCENARIO: Skyline Residences — Tower A (APX-201)
+  // 1. SIGNATURE DEMO SCENARIO: Product Launch — Production Line A (APX-201)
   if (disruption.id === 'disruption-cable-delay') {
     const t1 = taskById.get('APX-201-t1');
     const t2 = taskById.get('APX-201-t2');
@@ -455,17 +453,17 @@ const buildGraphBlueprint = (
         {
           id: 'apx201-proc-cable',
           code: t1?.code ?? 'APX-201-14',
-          title: 'Main Power Cable Delivery',
-          subtitle: 'Polycab Batch #44 · Main building cables',
+          title: 'Key Component Shipment',
+          subtitle: 'Apex Components Batch #44 · Core modules',
           recordType: 'Procurement',
           status: t1 ? mapTaskStatusToRipple(t1.group, t1.overdue) : 'Blocked',
-          owner: t1?.assignee ?? 'Rahul Balaskandan',
+          owner: t1?.assignee ?? 'Atlas Calder',
           plannedDate: t1?.dueDate ?? '2026-12-05',
           floatDays: 0,
           description:
             t1?.description ??
-            'Deliver main power cables and safety test paperwork to the Whitefield site store.',
-          metaLine: 'Order #084 · Material delay (+3d)',
+            'Deliver certified core components and quality paperwork to the North Hub intake dock.',
+          metaLine: 'Order #084 · Supply delay (+3d)',
           linkedTaskId: t1?.id,
           column: 0,
           lane: 0,
@@ -473,16 +471,16 @@ const buildGraphBlueprint = (
         {
           id: 'apx201-apr-kei',
           code: apr401?.code ?? 'APR-401',
-          title: 'Backup Cable Supplier Order (KEI)',
+          title: 'Backup Supplier Approval (Nova Supply)',
           subtitle: apr401 ? `${formatInrAmount(apr401.amountInr)} · Budget sign-off` : 'Budget sign-off',
           recordType: 'Purchase Approval',
           status: aprStatus,
-          owner: apr401?.requestedBy ?? 'Vikram Deshmukh',
+          owner: apr401?.requestedBy ?? 'Marcus Vance',
           plannedDate: apr401?.dueDate ?? '2026-12-06',
           floatDays: 0,
           description:
             apr401?.description ??
-            'Approval to switch the delayed cable order to backup supplier KEI Cables for faster delivery.',
+            'Approval to switch the delayed component order to backup supplier Nova Supply Co. for express delivery.',
           metaLine: apr401 ? `${apr401.status} · ${formatInrAmount(apr401.amountInr)}` : 'Pending approval',
           linkedApprovalId: apr401?.id,
           linkedTaskId: t1?.id,
@@ -493,15 +491,15 @@ const buildGraphBlueprint = (
         {
           id: 'apx201-task-safety',
           code: t4?.code ?? 'APX-201-27',
-          title: 'Weekly Crane & Site Safety Check',
-          subtitle: 'Tower A safety clearance verified',
+          title: 'Weekly Operations & Safety Check',
+          subtitle: 'Line A workplace safety verified',
           recordType: 'Task',
           status: 'Completed',
-          owner: t4?.assignee ?? 'Deepak Verma',
+          owner: t4?.assignee ?? 'Ethan Cole',
           plannedDate: t4?.dueDate ?? '2026-12-03',
           floatDays: 0,
           description:
-            t4?.description ?? 'Tower A weekly crane and site lift safety log signed off with no issues.',
+            t4?.description ?? 'Production Line A weekly equipment safety audit signed off with zero issues.',
           metaLine: 'Signed off · 0 issues',
           linkedTaskId: t4?.id,
           column: 0,
@@ -510,16 +508,16 @@ const buildGraphBlueprint = (
         {
           id: 'apx201-task-elec',
           code: t2?.code ?? 'APX-201-19',
-          title: 'Floor 6 Electrical Wiring',
-          subtitle: 'Main power lines & breaker panels',
+          title: 'Line A Final Assembly',
+          subtitle: 'Core unit assembly & control integration',
           recordType: 'Task',
           status: t2 ? mapTaskStatusToRipple(t2.group, t2.overdue) : 'At Risk',
-          owner: t2?.assignee ?? 'Suresh Nair',
+          owner: t2?.assignee ?? 'Lucas Carter',
           plannedDate: t2?.dueDate ?? '2026-12-09',
           floatDays: 0,
           description:
             t2?.description ??
-            'Run main power cables across Floor 6 and connect all apartment breaker panels.',
+            'Complete final unit assembly on Production Line A and run initial system diagnostics.',
           metaLine: `${t2?.progressPct ?? 48}% complete · No buffer days`,
           linkedTaskId: t2?.id,
           column: 1,
@@ -528,15 +526,15 @@ const buildGraphBlueprint = (
         {
           id: 'apx201-res-karthik',
           code: resKarthik?.code ?? 'PER-101',
-          title: 'Karthik Reddy · Electrical Team',
-          subtitle: resConflict ? 'Double-booked Tower A + B (180%)' : 'Assigned to Tower A',
+          title: 'Gabriel Novak · Systems Integration Lead',
+          subtitle: resConflict ? 'Double-booked Line A + Zone B (180%)' : 'Assigned to Line A',
           recordType: 'Resource',
           status: resConflict ? 'Conflict' : 'In Progress',
-          owner: resKarthik?.name ?? 'Karthik Reddy',
+          owner: resKarthik?.name ?? 'Gabriel Novak',
           plannedDate: '2026-12-08',
           floatDays: 1,
           description:
-            'Electrical lead and 18-person wiring team booked on both Skyline Tower A and Whitefield Tower B at the same time.',
+            'Systems lead and 18-person integration team booked across both Production Line A and Distribution Center Zone B at the same time.',
           metaLine: resConflict ? '180% peak workload · Overlap risk' : 'Schedule clear',
           linkedResourceId: resKarthik?.id ?? 'RES-P01',
           linkedTaskId: t2?.id,
@@ -547,15 +545,15 @@ const buildGraphBlueprint = (
         {
           id: 'apx201-task-conduit',
           code: 'APX-201-21',
-          title: 'Floor 6 Cable Tray Preparation',
-          subtitle: 'Flexible hallway prep work (5d buffer)',
+          title: 'Line A Workstation Staging',
+          subtitle: 'Flexible prep work (5d buffer)',
           recordType: 'Task',
           status: 'In Progress',
-          owner: 'Suresh Nair',
+          owner: 'Lucas Carter',
           plannedDate: '2026-12-13',
           floatDays: 5,
           description:
-            'Mounting hallway cable trays and brackets ahead of time with 5 extra days of schedule buffer.',
+            'Pre-staging assembly workstations and tooling jigs ahead of time with 5 extra days of schedule buffer.',
           metaLine: '5d buffer absorbs up to 5d delay',
           linkedTaskId: t2?.id,
           column: 1,
@@ -564,17 +562,17 @@ const buildGraphBlueprint = (
         {
           id: 'apx201-insp-floor6',
           code: t3?.code ?? 'APX-201-23',
-          title: 'Floor 6 Electrical Safety Inspection',
-          subtitle: 'City inspector & quality sign-off',
+          title: 'Quality & Readiness Sign-Off',
+          subtitle: 'Compliance & QA release review',
           recordType: 'Inspection',
           status: t3 ? mapTaskStatusToRipple(t3.group, t3.overdue) : 'Scheduled',
-          owner: t3?.assignee ?? 'Vikram Deshmukh',
+          owner: t3?.assignee ?? 'Marcus Vance',
           plannedDate: t3?.dueDate ?? '2026-12-14',
           floatDays: 0,
           description:
             t3?.description ??
-            'Joint safety sign-off with the city electrical inspector before closing up Floor 6 ceilings.',
-          metaLine: 'Required before ceiling closure · No buffer',
+            'Joint quality assurance sign-off before clearing Line A output for commercial distribution.',
+          metaLine: 'Required before launch · No buffer',
           linkedTaskId: t3?.id,
           column: 2,
           lane: 1,
@@ -582,16 +580,16 @@ const buildGraphBlueprint = (
         {
           id: 'apx201-ms-handover',
           code: 'MS-APX201-05',
-          title: 'Tower A Handover Target',
-          subtitle: 'Floor 6–10 utilities & final handover',
+          title: 'Q1 Product Launch Milestone',
+          subtitle: 'Full commercial rollout target',
           recordType: 'Milestone',
           status: 'Scheduled',
           owner: project.manager,
           plannedDate: '2026-12-22',
           floatDays: 1,
           description:
-            'Turn on power for Floors 6–10, complete exterior finishing, and hand over Tower A (1 day buffer).',
-          metaLine: 'Key handover milestone · 1d buffer',
+            'Release initial Production Line A inventory into regional distribution channels (1 day buffer).',
+          metaLine: 'Key launch milestone · 1d buffer',
           linkedMilestoneId: 'APX-201-m4',
           column: 3,
           lane: 1,
@@ -603,7 +601,7 @@ const buildGraphBlueprint = (
           source: 'apx201-proc-cable',
           target: 'apx201-task-elec',
           dependencyType: 'blocking',
-          label: 'Cables required',
+          label: 'Components required',
         },
         {
           id: 'e-apr-elec',
@@ -631,34 +629,34 @@ const buildGraphBlueprint = (
           source: 'apx201-task-elec',
           target: 'apx201-insp-floor6',
           dependencyType: 'blocking',
-          label: 'Required check',
+          label: 'Required QA check',
         },
         {
           id: 'e-res-insp',
           source: 'apx201-res-karthik',
           target: 'apx201-insp-floor6',
           dependencyType: 'conditional',
-          label: 'Supervisor needed',
+          label: 'Lead needed',
         },
         {
           id: 'e-conduit-ms',
           source: 'apx201-task-conduit',
           target: 'apx201-ms-handover',
           dependencyType: 'conditional',
-          label: 'Hallway readiness',
+          label: 'Station readiness',
         },
         {
           id: 'e-insp-ms',
           source: 'apx201-insp-floor6',
           target: 'apx201-ms-handover',
           dependencyType: 'blocking',
-          label: 'Power clearance',
+          label: 'Launch clearance',
         },
       ],
     };
   }
 
-  // 2. Purchase approval pending — Tower B Cooling Units (APX-204)
+  // 2. Purchase approval pending — Automated Sorting Units (APX-204)
   if (disruption.id === 'disruption-hvac-approval') {
     const t1 = taskById.get('APX-204-t1');
     const t2 = taskById.get('APX-204-t2');
@@ -672,15 +670,15 @@ const buildGraphBlueprint = (
         {
           id: 'apx204-apr-hvac',
           code: apr402?.code ?? 'APR-402',
-          title: 'Tower B Cooling Units Order Approval',
+          title: 'Automated Sorting Units Order Approval',
           subtitle: apr402 ? `${formatInrAmount(apr402.amountInr)} · Budget hold` : 'Budget hold',
           recordType: 'Purchase Approval',
           status: apr402 ? mapApprovalStatusToRipple(apr402.status) : 'Pending',
-          owner: apr402?.requestedBy ?? 'Ananya Iyer',
+          owner: apr402?.requestedBy ?? 'Claire Bennett',
           plannedDate: apr402?.dueDate ?? '2026-12-07',
           floatDays: 0,
           description:
-            apr402?.description ?? 'Finance sign-off needed to release the Blue Star cooling units and air-duct order.',
+            apr402?.description ?? 'Finance sign-off needed to release the Kinetix Automation sorting units and conveyor order.',
           metaLine: `${apr402?.status ?? 'Pending'} · Order #112`,
           linkedApprovalId: apr402?.id,
           linkedTaskId: t1?.id,
@@ -690,14 +688,14 @@ const buildGraphBlueprint = (
         {
           id: 'apx204-task-cube',
           code: t4?.code ?? 'APX-204-27',
-          title: 'Floor 9 Concrete Strength Check',
-          subtitle: 'Floor 9 slab passed strength test',
+          title: 'Loading Bay Capacity Certification',
+          subtitle: 'Zone B docks passed load check',
           recordType: 'Inspection',
           status: 'Completed',
-          owner: t4?.assignee ?? 'Suresh Nair',
+          owner: t4?.assignee ?? 'Lucas Carter',
           plannedDate: t4?.dueDate ?? '2026-12-02',
           floatDays: 0,
-          description: t4?.description ?? 'Lab test confirmed Floor 9 concrete slab has reached full strength.',
+          description: t4?.description ?? 'Capacity audit confirmed Zone B loading docks are ready for automated sorters.',
           metaLine: 'Completed · Passed',
           linkedTaskId: t4?.id,
           column: 1,
@@ -706,14 +704,14 @@ const buildGraphBlueprint = (
         {
           id: 'apx204-proc-bluestar',
           code: 'PO-APX204-112',
-          title: 'Blue Star Cooling Units & Air Ducts',
-          subtitle: 'Factory build & delivery slot',
+          title: 'Sorting System & Conveyor Delivery',
+          subtitle: 'Kinetix Automation vendor dispatch slot',
           recordType: 'Procurement',
           status: apr402?.status === 'Approved' ? 'In Progress' : 'Blocked',
-          owner: 'Ananya Iyer',
+          owner: 'Claire Bennett',
           plannedDate: '2026-12-09',
           floatDays: 0,
-          description: '2 main building cooling units plus insulated main air ducts for Floor 8.',
+          description: '2 high-speed sorting units plus main routing conveyors for Central Hub Zone B.',
           metaLine: 'Waiting for purchase approval',
           linkedTaskId: t1?.id,
           column: 1,
@@ -722,15 +720,15 @@ const buildGraphBlueprint = (
         {
           id: 'apx204-res-syndicate',
           code: resHvac?.code ?? 'CTR-302',
-          title: 'BlueStar Air-Conditioning Contractors',
-          subtitle: '32 technicians · Idle standby risk',
+          title: 'Kinetix Deployment Partner Crew',
+          subtitle: '32 specialists · Standby risk',
           recordType: 'Resource',
           status: 'In Progress',
-          owner: 'Ananya Iyer',
+          owner: 'Claire Bennett',
           plannedDate: '2026-12-10',
           floatDays: 4,
-          description: 'On-site installation crew has 4 days of flexible prep work on side wings before running out of tasks.',
-          metaLine: '4d buffer · Can work on side rooms',
+          description: 'Deployment crew has 4 days of flexible prep work in secondary lanes before running out of tasks.',
+          metaLine: '4d buffer · Can prep secondary lanes',
           linkedResourceId: resHvac?.id ?? 'RES-C02',
           column: 1,
           lane: 0,
@@ -738,14 +736,14 @@ const buildGraphBlueprint = (
         {
           id: 'apx204-task-duct',
           code: t2?.code ?? 'APX-204-19',
-          title: 'Floor 8 Main Air-Duct Installation',
-          subtitle: 'East & west wing main air lines',
+          title: 'Zone B Conveyor Setup',
+          subtitle: 'Inbound & outbound routing lines',
           recordType: 'Task',
           status: t2 ? mapTaskStatusToRipple(t2.group, t2.overdue) : 'At Risk',
-          owner: t2?.assignee ?? 'Rahul Balaskandan',
+          owner: t2?.assignee ?? 'Atlas Calder',
           plannedDate: t2?.dueDate ?? '2026-12-11',
           floatDays: 0,
-          description: t2?.description ?? 'Install main insulated air ducts and fire safety vents across Floor 8.',
+          description: t2?.description ?? 'Install main sorting units and high-speed conveyors across Zone B.',
           metaLine: `${t2?.progressPct ?? 52}% complete · Critical path`,
           linkedTaskId: t2?.id,
           column: 2,
@@ -754,15 +752,15 @@ const buildGraphBlueprint = (
         {
           id: 'apx204-insp-ceiling',
           code: t3?.code ?? 'APX-204-23',
-          title: 'Ceiling Closure & Airflow Test',
-          subtitle: 'Airflow balance & noise check',
+          title: 'Throughput Readiness Test',
+          subtitle: 'Peak-volume routing & accuracy trial',
           recordType: 'Inspection',
           status: t3 ? mapTaskStatusToRipple(t3.group, t3.overdue) : 'Scheduled',
-          owner: t3?.assignee ?? 'Kavita Joshi',
+          owner: t3?.assignee ?? 'Sofia Alvarez',
           plannedDate: t3?.dueDate ?? '2026-12-16',
           floatDays: 0,
-          description: t3?.description ?? 'Test airflow balance across vents and close up Floor 8 ceiling tiles.',
-          metaLine: 'Required safety & airflow check',
+          description: t3?.description ?? 'Verify peak parcel routing throughput and scanner accuracy before launch.',
+          metaLine: 'Required operational sign-off',
           linkedTaskId: t3?.id,
           column: 3,
           lane: 1,
@@ -770,15 +768,15 @@ const buildGraphBlueprint = (
         {
           id: 'apx204-ms-mep',
           code: 'MS-APX204-04',
-          title: 'Tower B Utilities & Ceiling Handover',
-          subtitle: 'Phase 4 office fit-out gate',
+          title: 'Peak-Season Launch Milestone',
+          subtitle: 'Central Hub expansion go-live gate',
           recordType: 'Milestone',
           status: 'Scheduled',
           owner: project.manager,
           plannedDate: '2026-12-21',
           floatDays: 0,
-          description: 'Complete Floor 8 cooling system testing and hand over finished ceilings.',
-          metaLine: 'Zero-buffer project milestone',
+          description: 'Open Zone B automated sorting capacity for peak regional fulfillment.',
+          metaLine: 'Zero-buffer launch milestone',
           linkedMilestoneId: 'APX-204-m4',
           column: 4,
           lane: 1,
@@ -804,34 +802,34 @@ const buildGraphBlueprint = (
           source: 'apx204-task-cube',
           target: 'apx204-task-duct',
           dependencyType: 'completed',
-          label: 'Floor cured',
+          label: 'Docks certified',
         },
         {
           id: 'e-hvac-4',
           source: 'apx204-proc-bluestar',
           target: 'apx204-task-duct',
           dependencyType: 'blocking',
-          label: 'Air ducts needed',
+          label: 'Equipment needed',
         },
         {
           id: 'e-hvac-5',
           source: 'apx204-task-duct',
           target: 'apx204-insp-ceiling',
           dependencyType: 'blocking',
-          label: 'Pre-closure test',
+          label: 'Pre-launch trial',
         },
         {
           id: 'e-hvac-6',
           source: 'apx204-insp-ceiling',
           target: 'apx204-ms-mep',
           dependencyType: 'blocking',
-          label: 'Handover clearance',
+          label: 'Go-live clearance',
         },
       ],
     };
   }
 
-  // 3. Resource scheduling conflict — Main Tower Crane #02 (APX-211)
+  // 3. Resource scheduling conflict — Automated Assembly Unit #02 (APX-211)
   if (disruption.id === 'disruption-crane-conflict') {
     const t1 = taskById.get('APX-211-t1');
     const t2 = taskById.get('APX-211-t2');
@@ -846,15 +844,15 @@ const buildGraphBlueprint = (
         {
           id: 'apx211-res-crane',
           code: crane?.code ?? 'EQP-201',
-          title: 'Main Tower Crane #02',
-          subtitle: crane?.hasOverlapConflict ? 'Double-booked Sector 3 + Tower A' : 'Dedicated to Sector 3',
+          title: 'Automated Assembly Unit #02',
+          subtitle: crane?.hasOverlapConflict ? 'Double-booked Zone 3 + Line A' : 'Dedicated to Zone 3',
           recordType: 'Resource',
           status: crane?.hasOverlapConflict ? 'Conflict' : 'In Progress',
-          owner: 'Siddharth Rao',
+          owner: 'Owen Gallagher',
           plannedDate: '2026-12-04',
           floatDays: 0,
           description:
-            'Primary tower crane booked at the same time for Sector 3 Floor 14 steel lifts and Tower A wall panel hoisting.',
+            'Shared specialist unit booked at the same time for Zone 3 warehouse upgrade and Production Line A integration.',
           metaLine: crane?.conflictSummary ?? '200% overlapping equipment demand',
           linkedResourceId: crane?.id ?? 'RES-E01',
           linkedTaskId: t1?.id,
@@ -864,15 +862,15 @@ const buildGraphBlueprint = (
         {
           id: 'apx211-apr-rigging',
           code: apr403?.code ?? 'APR-403',
-          title: 'Night-Shift Crane Operator & Lifting Crew',
+          title: 'Night-Shift Automation Lead & Crew',
           subtitle: apr403 ? `${formatInrAmount(apr403.amountInr)} · Extra shift relief` : 'Extra shift request',
           recordType: 'Purchase Approval',
           status: apr403 ? mapApprovalStatusToRipple(apr403.status) : 'Pending',
-          owner: apr403?.requestedBy ?? 'Siddharth Rao',
+          owner: apr403?.requestedBy ?? 'Owen Gallagher',
           plannedDate: apr403?.dueDate ?? '2026-12-05',
           floatDays: 0,
-          description: apr403?.description ?? 'Hire 6 certified crane helpers and a night-shift operator to clear the lift backlog.',
-          metaLine: `${apr403?.status ?? 'Pending'} · +34 extra lifts/day`,
+          description: apr403?.description ?? 'Bring on 6 setup specialists and a night-shift lead to clear the Zone 3 backlog.',
+          metaLine: `${apr403?.status ?? 'Pending'} · +34 extra setups/wk`,
           linkedApprovalId: apr403?.id,
           column: 0,
           lane: 1,
@@ -880,14 +878,14 @@ const buildGraphBlueprint = (
         {
           id: 'apx211-task-anchor',
           code: t4?.code ?? 'APX-211-27',
-          title: 'Floor 13 Crane Anchor Safety Check',
-          subtitle: '12 wall tie-in anchors certified',
+          title: 'Zone 2 Safety Interlock Check',
+          subtitle: '12 bay safety sensors verified',
           recordType: 'Inspection',
           status: 'Completed',
-          owner: t4?.assignee ?? 'Suresh Nair',
+          owner: t4?.assignee ?? 'Lucas Carter',
           plannedDate: t4?.dueDate ?? '2026-12-01',
           floatDays: 0,
-          description: t4?.description ?? 'Load safety test completed on all 12 Floor 13 crane wall anchors.',
+          description: t4?.description ?? 'Safety interlock verification completed across all 12 Zone 2 automated bays.',
           metaLine: 'Completed · Passed',
           linkedTaskId: t4?.id,
           column: 0,
@@ -896,15 +894,15 @@ const buildGraphBlueprint = (
         {
           id: 'apx211-task-rebar',
           code: t2?.code ?? 'APX-211-19',
-          title: 'Floor 14 Steel Frame Lifting',
-          subtitle: 'Wall steel frames & concrete molds',
+          title: 'Zone 3 System Calibration',
+          subtitle: 'Storage modules & positioning sensors',
           recordType: 'Task',
           status: t2 ? mapTaskStatusToRipple(t2.group, t2.overdue) : 'At Risk',
-          owner: t2?.assignee ?? 'Deepak Verma',
+          owner: t2?.assignee ?? 'Ethan Cole',
           plannedDate: t2?.dueDate ?? '2026-12-08',
           floatDays: 0,
-          description: t2?.description ?? 'Lift pre-built steel wall frames into place and lock Floor 14 concrete molds.',
-          metaLine: `${t2?.progressPct ?? 42}% complete · Waiting on crane`,
+          description: t2?.description ?? 'Mount automated storage modules and calibrate positioning sensors across Zone 3.',
+          metaLine: `${t2?.progressPct ?? 42}% complete · Waiting on unit`,
           linkedTaskId: t2?.id,
           column: 1,
           lane: 1,
@@ -912,14 +910,14 @@ const buildGraphBlueprint = (
         {
           id: 'apx211-res-boom',
           code: boom?.code ?? 'EQP-204',
-          title: 'High-Reach Concrete Pump #01',
-          subtitle: 'Standby concrete pump (5d buffer)',
+          title: 'High-Speed Sorting Unit #01',
+          subtitle: 'Standby sorting unit (5d buffer)',
           recordType: 'Resource',
           status: 'Scheduled',
-          owner: 'Site Equipment Pool',
+          owner: 'Shared Asset Pool',
           plannedDate: '2026-12-12',
           floatDays: 5,
-          description: 'Concrete pump reserved for Floor 14 pour with a flexible 5-day rescheduling window.',
+          description: 'Sorting unit reserved for Zone 3 stress testing with a flexible 5-day rescheduling window.',
           metaLine: '5d equipment buffer',
           linkedResourceId: boom?.id ?? 'RES-E04',
           column: 1,
@@ -928,15 +926,15 @@ const buildGraphBlueprint = (
         {
           id: 'apx211-insp-pour',
           code: t3?.code ?? 'APX-211-23',
-          title: 'Floor 14 Concrete Pour & Quality Check',
-          subtitle: 'Main floor concrete batch inspection',
+          title: 'Full-Load Stress Test & QA',
+          subtitle: 'End-to-end fulfillment load trial',
           recordType: 'Inspection',
           status: t3 ? mapTaskStatusToRipple(t3.group, t3.overdue) : 'Scheduled',
-          owner: t3?.assignee ?? 'Rahul Balaskandan',
+          owner: t3?.assignee ?? 'Atlas Calder',
           plannedDate: t3?.dueDate ?? '2026-12-13',
           floatDays: 1,
-          description: t3?.description ?? 'Pre-pour safety inspection and full concrete pour for Floor 14 core walls.',
-          metaLine: 'Delivery slot + quality sign-off · 1d buffer',
+          description: t3?.description ?? 'Run full-load stress tests and safety checks across Zone 3 bays.',
+          metaLine: 'Test batch + quality sign-off · 1d buffer',
           linkedTaskId: t3?.id,
           column: 2,
           lane: 1,
@@ -944,15 +942,15 @@ const buildGraphBlueprint = (
         {
           id: 'apx211-ms-core',
           code: 'MS-APX211-04',
-          title: 'Floor 14 Core Complete & Move Up',
-          subtitle: 'Key vertical building milestone',
+          title: 'Zone 3 Go-Live Milestone',
+          subtitle: 'Automated warehouse expansion launch',
           recordType: 'Milestone',
           status: 'Scheduled',
           owner: project.manager,
           plannedDate: '2026-12-18',
           floatDays: 0,
-          description: 'Finish Floor 14 core walls and raise lifting molds to start Floor 15.',
-          metaLine: 'Zero-buffer structural milestone',
+          description: 'Bring Zone 3 automated fulfillment capacity online for East Region orders.',
+          metaLine: 'Zero-buffer launch milestone',
           linkedMilestoneId: 'APX-211-m4',
           column: 3,
           lane: 1,
@@ -964,7 +962,7 @@ const buildGraphBlueprint = (
           source: 'apx211-res-crane',
           target: 'apx211-task-rebar',
           dependencyType: 'blocking',
-          label: 'Crane time needed',
+          label: 'Unit capacity needed',
         },
         {
           id: 'e-crane-2',
@@ -978,34 +976,34 @@ const buildGraphBlueprint = (
           source: 'apx211-task-anchor',
           target: 'apx211-task-rebar',
           dependencyType: 'completed',
-          label: 'Anchors verified',
+          label: 'Sensors verified',
         },
         {
           id: 'e-crane-4',
           source: 'apx211-res-crane',
           target: 'apx211-res-boom',
           dependencyType: 'conditional',
-          label: 'Pour window · 5d buffer',
+          label: 'Test window · 5d buffer',
         },
         {
           id: 'e-crane-5',
           source: 'apx211-task-rebar',
           target: 'apx211-insp-pour',
           dependencyType: 'blocking',
-          label: 'Molds locked',
+          label: 'Calibration locked',
         },
         {
           id: 'e-crane-6',
           source: 'apx211-insp-pour',
           target: 'apx211-ms-core',
           dependencyType: 'blocking',
-          label: 'Next-floor gate',
+          label: 'Go-live gate',
         },
       ],
     };
   }
 
-  // 4. Equipment unavailable — Heavy Concrete Mixer #02 (APX-207)
+  // 4. Equipment unavailable — Packaging Line Unit #02 (APX-207)
   if (disruption.id === 'disruption-mixer-unavailable') {
     const t1 = taskById.get('APX-207-t1');
     const t2 = taskById.get('APX-207-t2');
@@ -1017,15 +1015,15 @@ const buildGraphBlueprint = (
         {
           id: 'apx207-res-mixer',
           code: mixer?.code ?? 'EQP-202',
-          title: 'Heavy Concrete Mixer #02 Maintenance',
-          subtitle: 'Scheduled repair · 10–12 Dec',
+          title: 'Packaging Line Unit #02 Maintenance',
+          subtitle: 'Scheduled service · 10–12 Dec',
           recordType: 'Resource',
           status: mixer?.hasMaintenanceConflict ? 'Conflict' : 'In Progress',
-          owner: 'Rohan Kulkarni',
+          owner: 'Liam Mercer',
           plannedDate: '2026-12-10',
           floatDays: 0,
           description:
-            'Mandatory 3-day drum repair and calibration overlapping the Bandra courtyard concrete pour.',
+            'Mandatory 3-day preventive service and calibration overlapping the Plant B pilot packaging run.',
           metaLine: 'Service Due · 3d downtime',
           linkedResourceId: mixer?.id ?? 'RES-E02',
           column: 0,
@@ -1034,14 +1032,14 @@ const buildGraphBlueprint = (
         {
           id: 'apx207-apr-m50',
           code: apr404?.code ?? 'APR-404',
-          title: 'Weatherproof Concrete Upgrade Approval',
-          subtitle: apr404 ? `${formatInrAmount(apr404.amountInr)} · Coastal protection` : 'Budget update',
+          title: 'High-Durability Stock Upgrade Approval',
+          subtitle: apr404 ? `${formatInrAmount(apr404.amountInr)} · Material upgrade` : 'Budget update',
           recordType: 'Purchase Approval',
           status: apr404 ? mapApprovalStatusToRipple(apr404.status) : 'Pending',
-          owner: apr404?.requestedBy ?? 'Rohan Kulkarni',
+          owner: apr404?.requestedBy ?? 'Liam Mercer',
           plannedDate: apr404?.dueDate ?? '2026-12-10',
           floatDays: 1,
-          description: apr404?.description ?? 'Upgrade courtyard concrete mix to salt-resistant grade for coastal weather.',
+          description: apr404?.description ?? 'Upgrade Plant B pilot stock to moisture-resistant recyclable packaging.',
           metaLine: `${apr404?.status ?? 'Pending'} · Change Order #008`,
           linkedApprovalId: apr404?.id,
           column: 0,
@@ -1050,15 +1048,15 @@ const buildGraphBlueprint = (
         {
           id: 'apx207-task-pour',
           code: t1?.code ?? 'APX-207-14',
-          title: 'Courtyard Floor Leveling & Pour',
-          subtitle: 'West courtyard main floor pour',
+          title: 'Pilot Production Batch',
+          subtitle: 'Plant B packaging line trial run',
           recordType: 'Task',
           status: t1 ? mapTaskStatusToRipple(t1.group, t1.overdue) : 'At Risk',
-          owner: t1?.assignee ?? 'Rohan Kulkarni',
+          owner: t1?.assignee ?? 'Liam Mercer',
           plannedDate: t1?.dueDate ?? '2026-12-11',
           floatDays: 0,
-          description: t1?.description ?? 'Pour and level the west courtyard floor ahead of waterproofing.',
-          metaLine: 'Depends on Concrete Mixer #02',
+          description: t1?.description ?? 'Execute Plant B pilot packaging run ahead of quality certification.',
+          metaLine: 'Depends on Packaging Unit #02',
           linkedTaskId: t1?.id,
           column: 1,
           lane: 0,
@@ -1066,15 +1064,15 @@ const buildGraphBlueprint = (
         {
           id: 'apx207-insp-ndt',
           code: t2?.code ?? 'APX-207-19',
-          title: 'Concrete Strength & Quality Check',
-          subtitle: 'Independent lab strength inspection',
+          title: 'Output & Quality Audit',
+          subtitle: 'Independent seal & durability check',
           recordType: 'Inspection',
           status: t2 ? mapTaskStatusToRipple(t2.group, t2.overdue) : 'In Progress',
-          owner: t2?.assignee ?? 'Rahul Balaskandan',
+          owner: t2?.assignee ?? 'Atlas Calder',
           plannedDate: t2?.dueDate ?? '2026-12-14',
           floatDays: 1,
-          description: t2?.description ?? 'Independent lab check to confirm the new courtyard floor meets strength standards.',
-          metaLine: '1d drying buffer',
+          description: t2?.description ?? 'Independent quality audit confirming output speed and transit durability.',
+          metaLine: '1d review buffer',
           linkedTaskId: t2?.id,
           column: 2,
           lane: 0,
@@ -1082,14 +1080,14 @@ const buildGraphBlueprint = (
         {
           id: 'apx207-ms-podium',
           code: 'MS-APX207-04',
-          title: 'Courtyard Waterproofing & Tiling',
-          subtitle: 'Phase 4 outdoor deck handover',
+          title: 'Full Production Handover',
+          subtitle: 'Plant B modernized line launch',
           recordType: 'Milestone',
           status: 'Scheduled',
           owner: project.manager,
           plannedDate: '2026-12-20',
           floatDays: 2,
-          description: 'Open courtyard deck for waterproofing and outdoor stone tiling (2 days buffer).',
+          description: 'Hand over modernized packaging line to full daily plant production (2 days buffer).',
           metaLine: '2d schedule buffer',
           linkedMilestoneId: 'APX-207-m4',
           column: 3,
@@ -1102,21 +1100,21 @@ const buildGraphBlueprint = (
           source: 'apx207-res-mixer',
           target: 'apx207-task-pour',
           dependencyType: 'blocking',
-          label: 'Mixer required',
+          label: 'Equipment required',
         },
         {
           id: 'e-mix-2',
           source: 'apx207-apr-m50',
           target: 'apx207-task-pour',
           dependencyType: apr404?.status === 'Approved' ? 'completed' : 'conditional',
-          label: 'Mix grade sign-off',
+          label: 'Material sign-off',
         },
         {
           id: 'e-mix-3',
           source: 'apx207-task-pour',
           target: 'apx207-insp-ndt',
           dependencyType: 'blocking',
-          label: 'Post-pour audit',
+          label: 'Post-run audit',
         },
         {
           id: 'e-mix-4',
@@ -1129,7 +1127,7 @@ const buildGraphBlueprint = (
     };
   }
 
-  // 5. Safety & quality sign-off delayed (APX-218)
+  // 5. Compliance & quality sign-off delayed (APX-218)
   if (disruption.id === 'disruption-qa-signoff') {
     const t1 = taskById.get('APX-218-t1');
     const t2 = taskById.get('APX-218-t2');
@@ -1141,15 +1139,15 @@ const buildGraphBlueprint = (
         {
           id: 'apx218-apr-qa',
           code: apr405?.code ?? 'APR-405',
-          title: 'Main Power Panel Quality Sign-Off',
-          subtitle: 'Factory safety test & grounding report',
+          title: 'Backup Systems Compliance Sign-Off',
+          subtitle: 'Factory audit & failover load report',
           recordType: 'Purchase Approval',
           status: apr405 ? mapApprovalStatusToRipple(apr405.status) : 'Pending',
-          owner: apr405?.requestedBy ?? 'Meera Nair',
+          owner: apr405?.requestedBy ?? 'Hannah Lin',
           plannedDate: apr405?.dueDate ?? '2026-12-07',
           floatDays: 0,
-          description: apr405?.description ?? 'Engineering sign-off on factory safety tests for the ABB main power panels.',
-          metaLine: `${apr405?.status ?? 'Pending'} · Quality Report #031`,
+          description: apr405?.description ?? 'Compliance approval on factory audit reports for GridCore backup power units.',
+          metaLine: `${apr405?.status ?? 'Pending'} · Audit Report #031`,
           linkedApprovalId: apr405?.id,
           linkedTaskId: t1?.id,
           column: 0,
@@ -1158,15 +1156,15 @@ const buildGraphBlueprint = (
         {
           id: 'apx218-proc-gis',
           code: t1?.code ?? 'APX-218-14',
-          title: 'ABB Main Power Panel Delivery',
-          subtitle: 'Panels #1–#6 shipping & placement',
+          title: 'Control Panel Handover',
+          subtitle: 'Backup units #1–#6 dispatch & setup',
           recordType: 'Procurement',
           status: t1 ? mapTaskStatusToRipple(t1.group, t1.overdue) : 'Blocked',
-          owner: t1?.assignee ?? 'Vikram Deshmukh',
+          owner: t1?.assignee ?? 'Marcus Vance',
           plannedDate: t1?.dueDate ?? '2026-12-08',
           floatDays: 0,
-          description: t1?.description ?? 'Ship main power panels to site once factory quality sign-off is cleared.',
-          metaLine: 'On hold pending quality sign-off',
+          description: t1?.description ?? 'Release backup power control units to South Hub once compliance sign-off clears.',
+          metaLine: 'On hold pending compliance sign-off',
           linkedTaskId: t1?.id,
           column: 1,
           lane: 0,
@@ -1174,15 +1172,15 @@ const buildGraphBlueprint = (
         {
           id: 'apx218-insp-ndt',
           code: t2?.code ?? 'APX-218-19',
-          title: 'Grounding & Utility Safety Inspection',
-          subtitle: 'Local power company load check',
+          title: 'Regulatory Readiness Check',
+          subtitle: 'External compliance & failover load audit',
           recordType: 'Inspection',
           status: t2 ? mapTaskStatusToRipple(t2.group, t2.overdue) : 'In Progress',
-          owner: t2?.assignee ?? 'Rahul Balaskandan',
+          owner: t2?.assignee ?? 'Atlas Calder',
           plannedDate: t2?.dueDate ?? '2026-12-11',
           floatDays: 0,
-          description: t2?.description ?? 'Check safety grounding lines and full-load power readiness with utility inspectors.',
-          metaLine: 'Required utility sign-off',
+          description: t2?.description ?? 'Verify automatic failover switching and full-load backup stability with external auditors.',
+          metaLine: 'Required regulatory sign-off',
           linkedTaskId: t2?.id,
           column: 2,
           lane: 0,
@@ -1190,14 +1188,14 @@ const buildGraphBlueprint = (
         {
           id: 'apx218-task-boq',
           code: t3?.code ?? 'APX-218-23',
-          title: 'Utility Shaft Material Count Update',
-          subtitle: 'Cost & quantity check (4d buffer)',
+          title: 'Operations Cost Plan Update',
+          subtitle: 'Budget & spare-parts check (4d buffer)',
           recordType: 'Task',
           status: 'Scheduled',
-          owner: t3?.assignee ?? 'Kavita Joshi',
+          owner: t3?.assignee ?? 'Sofia Alvarez',
           plannedDate: t3?.dueDate ?? '2026-12-16',
           floatDays: 4,
-          description: t3?.description ?? 'Double-check utility pipe and cable quantities with 4 days of schedule buffer.',
+          description: t3?.description ?? 'Reconcile spare-parts and operations budget allocations with 4 days of buffer.',
           metaLine: '4d buffer absorbs up to 4d delay',
           linkedTaskId: t3?.id,
           column: 2,
@@ -1206,15 +1204,15 @@ const buildGraphBlueprint = (
         {
           id: 'apx218-ms-sub',
           code: 'MS-APX218-04',
-          title: 'Power Center Switch-On Milestone',
-          subtitle: 'Main building power activation',
+          title: 'Facility Go-Live Milestone',
+          subtitle: 'South Hub backup operations activation',
           recordType: 'Milestone',
           status: 'Scheduled',
           owner: project.manager,
           plannedDate: '2026-12-19',
           floatDays: 0,
-          description: 'Turn on main power transformers for the Gurugram business park.',
-          metaLine: 'Zero-buffer power-on milestone',
+          description: 'Activate live failover protection for South Hub enterprise operations.',
+          metaLine: 'Zero-buffer activation milestone',
           linkedMilestoneId: 'APX-218-m4',
           column: 3,
           lane: 0,
@@ -1226,14 +1224,14 @@ const buildGraphBlueprint = (
           source: 'apx218-apr-qa',
           target: 'apx218-proc-gis',
           dependencyType: apr405?.status === 'Approved' ? 'completed' : 'blocking',
-          label: 'Quality clearance',
+          label: 'Compliance clearance',
         },
         {
           id: 'e-qa-2',
           source: 'apx218-proc-gis',
           target: 'apx218-insp-ndt',
           dependencyType: 'blocking',
-          label: 'Panel installation',
+          label: 'System handover',
         },
         {
           id: 'e-qa-3',
@@ -1247,13 +1245,13 @@ const buildGraphBlueprint = (
           source: 'apx218-insp-ndt',
           target: 'apx218-ms-sub',
           dependencyType: 'blocking',
-          label: 'Utility release',
+          label: 'Regulatory release',
         },
       ],
     };
   }
 
-  // 6. Vanguard Infra India — Pune Ring Road Overpass (VNG-305)
+  // 6. Crestline Global — Cross-Region Fulfillment Network Rollout (VNG-305)
   const t1 = taskById.get('VNG-305-t1');
   const t2 = taskById.get('VNG-305-t2');
   const apr411 = approvalById.get('APR-411');
@@ -1264,14 +1262,14 @@ const buildGraphBlueprint = (
       {
         id: 'vng305-apr-strand',
         code: apr411?.code ?? 'APR-411',
-        title: 'Bridge Support Cables Order Approval',
-        subtitle: apr411 ? `${formatInrAmount(apr411.amountInr)} · Heavy steel cables` : 'Order approval',
+        title: 'Fleet Tracking Hardware Order Approval',
+        subtitle: apr411 ? `${formatInrAmount(apr411.amountInr)} · Telemetry suite` : 'Order approval',
         recordType: 'Purchase Approval',
         status: apr411 ? mapApprovalStatusToRipple(apr411.status) : 'Pending',
-        owner: apr411?.requestedBy ?? 'Neha Choudhary',
+        owner: apr411?.requestedBy ?? 'Maya Sterling',
         plannedDate: apr411?.dueDate ?? '2026-12-07',
         floatDays: 0,
-        description: apr411?.description ?? 'Order approval for 28 tonnes of heavy-duty bridge support steel cables.',
+        description: apr411?.description ?? 'Order approval for 280 smart fleet telemetry modules and regional gateway kits.',
         metaLine: `${apr411?.status ?? 'Pending'} · Order #047`,
         linkedApprovalId: apr411?.id,
         linkedTaskId: t1?.id,
@@ -1281,14 +1279,14 @@ const buildGraphBlueprint = (
       {
         id: 'vng305-res-crane',
         code: crane?.code ?? 'EQP-401',
-        title: 'Heavy Track Crane #01',
+        title: 'Mobile Diagnostics Unit #01',
         subtitle: 'Scheduled service · 11–13 Dec',
         recordType: 'Resource',
         status: crane?.hasMaintenanceConflict ? 'Conflict' : 'In Progress',
-        owner: 'Neha Choudhary',
+        owner: 'Maya Sterling',
         plannedDate: '2026-12-11',
         floatDays: 1,
-        description: 'Heavy lifting crane used for bridge beam placement has a scheduled service overlap.',
+        description: 'Field diagnostics rig required for regional network calibration has a scheduled service overlap.',
         metaLine: 'Scheduled maintenance overlap',
         linkedResourceId: crane?.id ?? 'RES-VE01',
         column: 1,
@@ -1297,14 +1295,14 @@ const buildGraphBlueprint = (
       {
         id: 'vng305-proc-strand',
         code: t1?.code ?? 'VNG-305-14',
-        title: 'Bridge Steel Cables Delivery',
-        subtitle: 'Factory testing & site delivery',
+        title: 'Telemetry Hardware Delivery',
+        subtitle: 'Firmware QA & regional hub delivery',
         recordType: 'Procurement',
         status: t1 ? mapTaskStatusToRipple(t1.group, t1.overdue) : 'Blocked',
-        owner: t1?.assignee ?? 'Neha Choudhary',
+        owner: t1?.assignee ?? 'Maya Sterling',
         plannedDate: t1?.dueDate ?? '2026-12-09',
         floatDays: 0,
-        description: t1?.description ?? 'Deliver tested heavy-duty support cables to the Pune Ring Road overpass site.',
+        description: t1?.description ?? 'Deliver validated telemetry modules and gateways to Metro District hubs.',
         metaLine: 'Waiting for order approval',
         linkedTaskId: t1?.id,
         column: 1,
@@ -1313,15 +1311,15 @@ const buildGraphBlueprint = (
       {
         id: 'vng305-insp-stress',
         code: t2?.code ?? 'VNG-305-19',
-        title: 'Bridge Pillar Strength & Tension Audit',
-        subtitle: 'Highway authority safety check',
+        title: 'Network Integration Audit',
+        subtitle: 'Live fleet telemetry & sync verification',
         recordType: 'Inspection',
         status: t2 ? mapTaskStatusToRipple(t2.group, t2.overdue) : 'In Progress',
-        owner: t2?.assignee ?? 'Suresh Nair',
+        owner: t2?.assignee ?? 'Lucas Carter',
         plannedDate: t2?.dueDate ?? '2026-12-13',
         floatDays: 0,
-        description: t2?.description ?? 'Confirm concrete pillar strength and cable tension before lifting road decks.',
-        metaLine: 'Required pre-lift safety check',
+        description: t2?.description ?? 'Verify real-time fleet tracking accuracy and gateway failover before rollout.',
+        metaLine: 'Required pre-launch check',
         linkedTaskId: t2?.id,
         column: 2,
         lane: 0,
@@ -1329,15 +1327,15 @@ const buildGraphBlueprint = (
       {
         id: 'vng305-ms-gantry',
         code: 'MS-VNG305-04',
-        title: 'Overpass Section 14 Beam Placement',
-        subtitle: 'Main bridge deck placement milestone',
+        title: 'Regional Network Launch',
+        subtitle: 'Cross-region fulfillment go-live',
         recordType: 'Milestone',
         status: 'Scheduled',
         owner: project.manager,
         plannedDate: '2026-12-20',
         floatDays: 0,
-        description: 'Lift and lock the concrete road deck beams onto Overpass Section 14.',
-        metaLine: 'Zero-buffer bridge milestone',
+        description: 'Go live with real-time fleet telemetry across the Metro District fulfillment network.',
+        metaLine: 'Zero-buffer launch milestone',
         linkedMilestoneId: 'VNG-305-m4',
         column: 3,
         lane: 0,
@@ -1356,21 +1354,21 @@ const buildGraphBlueprint = (
         source: 'vng305-proc-strand',
         target: 'vng305-insp-stress',
         dependencyType: 'blocking',
-        label: 'Cable installation',
+        label: 'Hardware setup',
       },
       {
         id: 'e-vng-3',
         source: 'vng305-res-crane',
         target: 'vng305-insp-stress',
         dependencyType: 'conditional',
-        label: 'Crane availability',
+        label: 'Diagnostics availability',
       },
       {
         id: 'e-vng-4',
         source: 'vng305-insp-stress',
         target: 'vng305-ms-gantry',
         dependencyType: 'blocking',
-        label: 'Lift clearance',
+        label: 'Network clearance',
       },
     ],
   };

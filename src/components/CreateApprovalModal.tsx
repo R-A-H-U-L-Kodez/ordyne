@@ -5,6 +5,7 @@ import {
   ApprovalCategory,
   ConstructionProject,
   SITE_TEAM_DIRECTORY,
+  getApprovalInputMeta,
 } from '../data/operationsData';
 import { CURRENT_USER_NAME, TODAY_ISO } from '../data/operationsEngine';
 import { OrdyneSelect } from './OrdyneSelect';
@@ -26,6 +27,8 @@ interface CreateApprovalModalProps {
   open: boolean;
   projects: ConstructionProject[];
   defaultProjectId?: string;
+  teamDirectory?: string[];
+  primaryUserName?: string;
   onClose: () => void;
   onCreateApproval: (input: CreateApprovalInput) => void;
 }
@@ -34,13 +37,17 @@ export const CreateApprovalModal: React.FC<CreateApprovalModalProps> = ({
   open,
   projects,
   defaultProjectId,
+  teamDirectory,
+  primaryUserName = CURRENT_USER_NAME,
   onClose,
   onCreateApproval,
 }) => {
+  const requesterOptions = teamDirectory && teamDirectory.length > 0 ? teamDirectory : SITE_TEAM_DIRECTORY;
+  const amountMeta = getApprovalInputMeta();
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<ApprovalCategory>('Purchase Requests');
   const [projectId, setProjectId] = useState(defaultProjectId ?? projects[0]?.id ?? '');
-  const [requestedBy, setRequestedBy] = useState(CURRENT_USER_NAME);
+  const [requestedBy, setRequestedBy] = useState(primaryUserName);
   const [description, setDescription] = useState('');
   const [justification, setJustification] = useState('');
   const [amountLakhs, setAmountLakhs] = useState('');
@@ -142,17 +149,17 @@ export const CreateApprovalModal: React.FC<CreateApprovalModalProps> = ({
     if (category === 'Purchase Requests' || category === 'Budget Variations') {
       const numeric = Number(amountLakhs);
       if (!amountLakhs.trim() || Number.isNaN(numeric) || numeric <= 0) {
-        setError('Enter a valid amount in ₹ Lakhs for commercial requests.');
+        setError(`Enter a valid amount in ${amountMeta.unitLabel} for commercial requests.`);
         return;
       }
-      parsedAmountInr = Math.round(numeric * 100000);
+      parsedAmountInr = amountMeta.toInr(numeric);
     } else if (category === 'Resource Requests' && amountLakhs.trim()) {
       const numeric = Number(amountLakhs);
       if (Number.isNaN(numeric) || numeric <= 0) {
-        setError('Enter a positive amount in ₹ Lakhs or leave blank.');
+        setError(`Enter a positive amount in ${amountMeta.unitLabel} or leave blank.`);
         return;
       }
-      parsedAmountInr = Math.round(numeric * 100000);
+      parsedAmountInr = amountMeta.toInr(numeric);
     }
 
     onCreateApproval({
@@ -163,7 +170,7 @@ export const CreateApprovalModal: React.FC<CreateApprovalModalProps> = ({
       description: description.trim(),
       justification:
         justification.trim() ||
-        'Submitted to protect active construction sequence and avoid downstream crew waiting time.',
+        'Submitted to protect active operating schedules and avoid downstream team downtime.',
       amountInr: parsedAmountInr,
       dueDate,
       linkedTaskId: linkedTaskId || undefined,
@@ -228,7 +235,7 @@ export const CreateApprovalModal: React.FC<CreateApprovalModalProps> = ({
                   setTitle(e.target.value);
                   setError(null);
                 }}
-                placeholder="e.g., Additional 35 MT Fe-550D TMT steel call-off for Tower A"
+                placeholder="e.g., Backup supplier batch for Production Line A components"
                 className="h-9 w-full rounded-[10px] border border-white/95 bg-white/85 px-3 text-[12.5px] text-[#171B1E] placeholder:text-[#8E98A0] focus:border-[#0F766E] focus:bg-white focus:outline-none"
               />
             </div>
@@ -289,7 +296,7 @@ export const CreateApprovalModal: React.FC<CreateApprovalModalProps> = ({
                   fullWidth
                   value={requestedBy}
                   onChange={(val) => setRequestedBy(val)}
-                  options={SITE_TEAM_DIRECTORY.map((person) => ({
+                  options={requesterOptions.map((person) => ({
                     value: person,
                     label: person,
                   }))}
@@ -301,7 +308,7 @@ export const CreateApprovalModal: React.FC<CreateApprovalModalProps> = ({
                   htmlFor="create-apr-amount"
                   className="block text-[11.5px] font-medium text-[#52525B]"
                 >
-                  Amount (₹ Lakhs)
+                  Amount ({amountMeta.unitLabel})
                   {(category === 'Purchase Requests' ||
                     category === 'Budget Variations') && (
                     <span className="text-[#C83E2B]"> *</span>
@@ -318,7 +325,7 @@ export const CreateApprovalModal: React.FC<CreateApprovalModalProps> = ({
                     setAmountLakhs(e.target.value);
                     setError(null);
                   }}
-                  placeholder={isMonetaryCategory ? 'e.g., 18.5' : 'Not applicable'}
+                  placeholder={isMonetaryCategory ? amountMeta.placeholder : 'Not applicable'}
                   className="h-9 w-full rounded-[10px] border border-white/95 bg-white/85 px-3 text-[12.5px] text-[#171B1E] placeholder:text-[#8E98A0] tabular-nums focus:border-[#0F766E] focus:bg-white focus:outline-none disabled:opacity-55 disabled:cursor-not-allowed"
                 />
               </div>

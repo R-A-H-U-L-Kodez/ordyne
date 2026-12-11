@@ -18,7 +18,7 @@ import {
 
 // Deterministic reference date aligned with workspace demo dataset
 export const TODAY_ISO = '2026-12-08';
-export const CURRENT_USER_NAME = 'Rahul Balaskandan';
+export const CURRENT_USER_NAME = 'Atlas Calder';
 
 export type DisplayTaskStatus =
   | 'Not Started'
@@ -927,7 +927,7 @@ export const evaluateProjectByRules = (
 
 export const computeOverviewIndicators = (
   projects: ConstructionProject[],
-  organisation: OrganisationName | 'All Organisations' = 'ApexBuild Constructions',
+  organisation: OrganisationName | 'All Organisations' = 'Stratos Operations',
   approvals?: OperationalApproval[],
   resources?: EnterpriseResource[],
   rules: OperationalRulesConfig = DEFAULT_OPERATIONAL_RULES

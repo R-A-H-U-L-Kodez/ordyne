@@ -201,17 +201,17 @@ export const AssignResourceModal: React.FC<AssignResourceModalProps> = ({
                     ...people.map((r) => ({
                       value: r.id,
                       label: r.name,
-                      description: `People · ${r.role ?? 'Site Lead'}`,
+                      description: `People · ${r.role ?? 'Operations Lead'}`,
                     })),
                     ...equipment.map((r) => ({
                       value: r.id,
                       label: r.name,
-                      description: `Equipment · ${r.equipmentCategory ?? 'Plant'}`,
+                      description: `Equipment · ${r.equipmentCategory ?? 'Equipment'}`,
                     })),
                     ...contractors.map((r) => ({
                       value: r.id,
                       label: r.name,
-                      description: `Contractor · ${r.trade ?? 'Trade'}`,
+                      description: `Partner · ${r.trade ?? 'Service Partner'}`,
                     })),
                   ]}
                 />
@@ -331,14 +331,14 @@ export const AssignResourceModal: React.FC<AssignResourceModalProps> = ({
                 htmlFor="assign-scope"
                 className="block text-[11.5px] font-medium text-[#52525B]"
               >
-                Deployment scope / workfront
+                Deployment scope
               </label>
               <input
                 id="assign-scope"
                 type="text"
                 value={roleOrScope}
                 onChange={(e) => setRoleOrScope(e.target.value)}
-                placeholder="e.g., Floor 7 electrical riser commissioning & QA checks"
+                placeholder="e.g., Zone 3 automation calibration & readiness checks"
                 className="h-9 w-full rounded-[10px] border border-white/95 bg-white/85 px-3 text-[12.5px] text-[#171B1E] placeholder:text-[#8E98A0] focus:border-[#0F766E] focus:bg-white focus:outline-none"
               />
             </div>

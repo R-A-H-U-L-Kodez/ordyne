@@ -5,8 +5,9 @@ import {
   ListTodo,
   FileCheck2,
   Users,
-  Waves,
+  Cpu,
   FlaskConical,
+  Brain,
   Settings,
   Search,
 } from 'lucide-react';
@@ -19,12 +20,18 @@ export type NavSectionId =
   | 'resources'
   | 'ripple'
   | 'simulator'
+  | 'intelligence'
   | 'settings';
 
 interface TopNavProps {
   activeSection: NavSectionId;
   onSelectSection: (section: NavSectionId) => void;
   onOpenSearch: () => void;
+  quietSurface?: boolean;
+  userName?: string;
+  userInitials?: string;
+  companyName?: string;
+  companyLogoDataUrl?: string | null;
 }
 
 const NAV_ITEMS: {
@@ -37,8 +44,9 @@ const NAV_ITEMS: {
   { id: 'tasks', label: 'Tasks', icon: ListTodo },
   { id: 'approvals', label: 'Approvals', icon: FileCheck2 },
   { id: 'resources', label: 'Resources', icon: Users },
-  { id: 'ripple', label: 'Ripple', icon: Waves },
-  { id: 'simulator', label: 'Simulator', icon: FlaskConical },
+  { id: 'ripple', label: 'Ripple', icon: Cpu },
+  { id: 'simulator', label: 'Foresight', icon: FlaskConical },
+  { id: 'intelligence', label: 'Intelligence', icon: Brain },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
@@ -46,6 +54,11 @@ export const TopNav: React.FC<TopNavProps> = ({
   activeSection,
   onSelectSection,
   onOpenSearch,
+  quietSurface = false,
+  userName = 'Atlas Calder',
+  userInitials = 'AC',
+  companyName,
+  companyLogoDataUrl,
 }) => {
   const [hoveredSection, setHoveredSection] = useState<NavSectionId | null>(null);
   const hoverTimerRef = useRef<number | null>(null);
@@ -92,15 +105,16 @@ export const TopNav: React.FC<TopNavProps> = ({
       {/* Zone 1: Ordyne Brand Mark (transparent background, pure black) */}
       <button
         type="button"
-        aria-label="Ordyne Home"
+        aria-label={companyName ? `${companyName} — Ordyne Home` : 'Ordyne Home'}
+        title={companyName || 'Ordyne'}
         onClick={() => onSelectSection('overview')}
-        className="flex items-center rounded-full py-1 pr-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#248A84] whitespace-nowrap shrink-0 cursor-pointer"
+        className="flex items-center gap-2 rounded-full py-1 pr-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#248A84] whitespace-nowrap shrink-0 cursor-pointer"
       >
         <img
-          src="/assets/ordyne-logo.png"
-          alt="Ordyne"
+          src={companyLogoDataUrl || '/assets/ordyne-logo.png'}
+          alt={companyName || 'Ordyne'}
           draggable={false}
-          className="h-7 sm:h-[30px] w-auto object-contain select-none"
+          className="h-7 sm:h-[30px] w-auto max-w-[140px] object-contain select-none"
         />
       </button>
 
@@ -132,7 +146,13 @@ export const TopNav: React.FC<TopNavProps> = ({
                 onSelectSection(id);
               }}
               className={`flex h-8 items-center justify-center rounded-full text-[12.5px] font-medium transition-[padding,background-color,border-color,color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#248A84] ${
-                isExpanded
+                quietSurface
+                  ? isExpanded
+                    ? 'px-3.5 bg-white text-[#18181B] shadow-[0_1px_4px_rgba(24,24,27,0.06)] border border-[#DCE3E0]'
+                    : isActive
+                    ? 'px-[8px] bg-white text-[#0F766E] border border-[#DCE3E0]'
+                    : 'px-[8px] bg-[#F0F3F2] text-[#52525B] border border-[#E4E9E7] hover:bg-white hover:text-[#18181B]'
+                  : isExpanded
                   ? 'px-3.5 bg-white/95 text-[#171B1E] shadow-[0_3px_12px_rgba(20,40,50,0.08)] border border-white/90'
                   : isActive
                   ? 'px-[8px] bg-white/75 text-[#171B1E] border border-white/80'
@@ -154,14 +174,18 @@ export const TopNav: React.FC<TopNavProps> = ({
         })}
       </nav>
 
-      {/* Zone 3: Right Utility Controls (theme toggle and language picker removed) */}
+      {/* Zone 3: Right Utility Controls */}
       <div className="flex items-center gap-2 shrink-0">
         <button
           type="button"
           onClick={onOpenSearch}
           title="Search projects, tasks, approvals, resources (⌘K)"
           aria-label="Search workspace"
-          className="flex h-8 w-8 items-center justify-center rounded-full glass-pill text-[#2B333A] dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#248A84]"
+          className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#248A84] ${
+            quietSurface
+              ? 'bg-white border border-[#E4E9E7] text-[#3F3F46] hover:border-[#0F766E]/40 hover:text-[#0F766E]'
+              : 'glass-pill text-[#2B333A] dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800'
+          }`}
         >
           <Search className="h-[14px] w-[14px] stroke-[1.8]" />
         </button>
@@ -170,11 +194,11 @@ export const TopNav: React.FC<TopNavProps> = ({
         <button
           type="button"
           onClick={() => onSelectSection('settings')}
-          title="Rahul Balaskandan"
-          aria-label="User profile"
+          title={userName}
+          aria-label={`User profile: ${userName}`}
           className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0F766E] text-[11.5px] font-semibold tracking-[0.02em] text-white ring-2 ring-white/85 dark:ring-white/20 shadow-sm shrink-0 cursor-pointer hover:bg-[#0D655E] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#248A84] select-none"
         >
-          RB
+          {userInitials}
         </button>
       </div>
     </header>

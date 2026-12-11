@@ -37,6 +37,7 @@ import {
   TimeFormatOption,
   UiThemeMode,
   WorkspaceTeamMember,
+  formatInrAmount,
   getInitials,
 } from '../data/operationsData';
 import {
@@ -111,7 +112,7 @@ const SETTINGS_NAV: {
 const TEAM_ROLES: TeamMemberRole[] = [
   'Operations Director',
   'Project Manager',
-  'Site Engineer',
+  'Operations Specialist',
   'Procurement Lead',
   'Safety & QA Officer',
   'Viewer',
@@ -125,12 +126,12 @@ const NOTIFICATION_EVENT_META: {
   {
     key: 'overdueTasks',
     title: 'Overdue tasks',
-    description: 'Alert when an active site task passes the configured overdue grace threshold.',
+    description: 'Alert when an active operational task passes the configured overdue grace threshold.',
   },
   {
     key: 'delayedMaterials',
-    title: 'Delayed materials',
-    description: 'Notify when supplier dispatch slips or material holds threaten downstream activities.',
+    title: 'Delayed supplies',
+    description: 'Notify when supplier dispatch slips or inventory holds threaten downstream activities.',
   },
   {
     key: 'pendingApprovals',
@@ -162,7 +163,8 @@ const LANDING_PAGE_OPTIONS: { id: LandingPageOption; label: string }[] = [
   { id: 'approvals', label: 'Approvals' },
   { id: 'resources', label: 'Resources' },
   { id: 'ripple', label: 'Ripple' },
-  { id: 'simulator', label: 'Simulator' },
+  { id: 'simulator', label: 'Foresight' },
+  { id: 'intelligence', label: 'Intelligence' },
   { id: 'settings', label: 'Settings' },
 ];
 
@@ -240,7 +242,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [isInviteOpen, setIsInviteOpen] = useState(false);
   const [inviteName, setInviteName] = useState('');
   const [inviteEmail, setInviteEmail] = useState('');
-  const [inviteRole, setInviteRole] = useState<TeamMemberRole>('Site Engineer');
+  const [inviteRole, setInviteRole] = useState<TeamMemberRole>('Operations Specialist');
   const [inviteError, setInviteError] = useState<string | null>(null);
 
   const logoInputRef = useRef<HTMLInputElement | null>(null);
@@ -358,7 +360,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     }));
     setInviteName('');
     setInviteEmail('');
-    setInviteRole('Site Engineer');
+    setInviteRole('Operations Specialist');
     setInviteError(null);
     setIsInviteOpen(false);
   };
@@ -625,20 +627,24 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         }
                         options={[
                           {
-                            value: 'Commercial & Infrastructure Construction',
-                            label: 'Commercial & Infrastructure Construction',
+                            value: 'Multi-Sector Enterprise Operations',
+                            label: 'Multi-Sector Enterprise Operations',
                           },
                           {
-                            value: 'Heavy Civil & Transportation EPC',
-                            label: 'Heavy Civil & Transportation EPC',
+                            value: 'Manufacturing & Production',
+                            label: 'Manufacturing & Production',
                           },
                           {
-                            value: 'Industrial Plants & Energy Utilities',
-                            label: 'Industrial Plants & Energy Utilities',
+                            value: 'Supply Chain & Logistics',
+                            label: 'Supply Chain & Logistics',
                           },
                           {
-                            value: 'Residential High-Rise Development',
-                            label: 'Residential High-Rise Development',
+                            value: 'Retail & Distribution',
+                            label: 'Retail & Distribution',
+                          },
+                          {
+                            value: 'Energy & Operations',
+                            label: 'Energy & Operations',
                           },
                         ]}
                       />
@@ -849,7 +855,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       />
                       <input
                         type="email"
-                        placeholder="name@apexbuild.in"
+                        placeholder="name@stratosops.com"
                         value={inviteEmail}
                         onChange={(e) => setInviteEmail(e.target.value)}
                         className="rounded-[9px] border border-[#171B1E]/14 bg-white px-3 py-2 text-[12.5px] outline-none focus:border-[#0F766E]"
@@ -1620,7 +1626,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   Integrations
                 </h2>
                 <p className="mt-0.5 text-[12.5px] text-[#5C6870]">
-                  Preview how Ordyne connects with corporate mail, document vaults, and construction scheduling tools.
+                  Preview how Ordyne connects with corporate mail, document vaults, and enterprise planning tools.
                 </p>
               </div>
 
@@ -1922,7 +1928,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         Multi-Factor Verification for High-Value Approvals
                       </div>
                       <p className="mt-0.5 text-[11.5px] text-[#5C6870]">
-                        Requires secondary verification prompt before signing off purchase or budget variations above ₹25 L.
+                        Requires secondary verification prompt before signing off purchase or budget variations above {formatInrAmount(2500000)}.
                       </p>
                     </div>
                     <ToggleSwitch
@@ -2149,7 +2155,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     />
                   </div>
                   <p className="mt-1 text-[11.5px] text-[#5C6870]">
-                    Determines which of the eight Ordyne screens opens first when loading the workspace.
+                    Determines which of the nine Ordyne screens opens first when loading the workspace.
                   </p>
                 </div>
               </div>
@@ -2157,6 +2163,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           )}
         </main>
       </div>
+
+      {/* Bottom Platform Attribution */}
+      <footer className="mt-2 flex items-center justify-center border-t border-[#171B1E]/[0.08] pt-5 pb-2 text-center">
+        <p className="text-[12px] font-medium tracking-[0.03em] text-[#5C6870]">
+          A Reditus Labs Platform
+        </p>
+      </footer>
 
       {/* Restore Defaults Confirmation Modal */}
       {isRestoreModalOpen && (

@@ -539,7 +539,7 @@ export const RippleDetailDrawer: React.FC<RippleDetailDrawerProps> = ({
         {/* Footer CTA: Explore Scenario in Simulator */}
         <div className="flex items-center justify-between gap-3 border-t border-white/75 bg-white/55 px-5 py-3.5">
           <span className="text-[11.5px] text-[#52525B]">
-            Baseline schedule stays untouched in Simulator
+            Baseline schedule stays untouched in Foresight
           </span>
           <button
             type="button"

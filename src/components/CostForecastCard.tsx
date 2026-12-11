@@ -28,20 +28,20 @@ interface SiteActivityRow {
 const FALLBACK_ACTIVITIES: SiteActivityRow[] = [
   {
     id: 'act-1',
-    activity: 'Concrete inspection',
-    project: 'Tower A',
+    activity: 'Quality readiness audit',
+    project: 'Production Line A',
     status: 'Completed',
   },
   {
     id: 'act-2',
-    activity: 'Cable procurement',
-    project: 'Tower A',
+    activity: 'Component supplier batch',
+    project: 'Production Line A',
     status: 'Delayed',
   },
   {
     id: 'act-3',
-    activity: 'Structural work',
-    project: 'Tower B',
+    activity: 'Conveyor system setup',
+    project: 'Central Fulfillment Hub',
     status: 'Ongoing',
   },
 ];
@@ -122,12 +122,10 @@ export const CostForecastCard: React.FC<CostForecastCardProps> = ({
       {/* Header Row */}
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span
-            className={`h-[5.5px] w-[5.5px] rounded-full bg-[#248A84] ${
-              demoTick > 0 ? 'live-dot-pulse' : ''
-            }`}
-            aria-hidden="true"
-          />
+          <span className="relative flex h-2 w-2 items-center justify-center" aria-hidden="true">
+            <span className="absolute inline-flex h-full w-full rounded-full bg-[#EF4444]/60 animate-ping" />
+            <span className="relative inline-flex h-[6px] w-[6px] rounded-full bg-[#EF4444] live-dot-blink shadow-[0_0_6px_rgba(239,68,68,0.65)]" />
+          </span>
           <h2 className="text-[13.5px] font-medium text-[#171B1E]">{title}</h2>
         </div>
 

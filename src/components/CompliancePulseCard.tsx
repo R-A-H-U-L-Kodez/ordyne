@@ -19,39 +19,63 @@ export const CompliancePulseCard: React.FC<CompliancePulseCardProps> = ({
   indicators,
 }) => {
   const [hoveredBucket, setHoveredBucket] = useState<HealthBucketKey | null>(null);
+  const [selectedBucket, setSelectedBucket] = useState<HealthBucketKey | null>(null);
 
   const normalCount = indicators ? indicators.normalProjects : 7;
   const attentionCount = indicators ? indicators.attentionProjects : 3;
   const criticalCount = indicators ? indicators.criticalProjects : 2;
   const healthScore = indicators ? indicators.healthScore : 82;
+  const totalActive = Math.max(1, normalCount + attentionCount + criticalCount);
+
+  const activeBucket = hoveredBucket ?? selectedBucket;
 
   const healthBuckets: {
     key: HealthBucketKey;
     count: number;
+    pct: number;
+    shortTitle: string;
     label: string;
     dotClass: string;
     accentTextClass: string;
+    activeRowBg: string;
+    strokeUrl: string;
+    glowColor: string;
   }[] = [
     {
       key: 'normal',
       count: normalCount,
+      pct: Math.round((normalCount / totalActive) * 100),
+      shortTitle: 'Normal',
       label: 'projects operating normally',
       dotClass: 'bg-[#248A84]',
       accentTextClass: 'text-[#1D736E]',
+      activeRowBg: 'bg-[#E6F4F2]/80',
+      strokeUrl: 'url(#healthSegNormal)',
+      glowColor: 'rgba(29, 135, 130, 0.24)',
     },
     {
       key: 'attention',
       count: attentionCount,
+      pct: Math.round((attentionCount / totalActive) * 100),
+      shortTitle: 'Attention',
       label: 'projects need attention',
       dotClass: 'bg-[#EE9553]',
       accentTextClass: 'text-[#B56522]',
+      activeRowBg: 'bg-[#FDF0E3]/85',
+      strokeUrl: 'url(#healthSegAttention)',
+      glowColor: 'rgba(239, 150, 89, 0.28)',
     },
     {
       key: 'critical',
       count: criticalCount,
+      pct: Math.round((criticalCount / totalActive) * 100),
+      shortTitle: 'Critical Risk',
       label: 'projects at critical risk',
       dotClass: 'bg-[#E05E43]',
       accentTextClass: 'text-[#C2452B]',
+      activeRowBg: 'bg-[#FDECE7]/85',
+      strokeUrl: 'url(#healthSegCritical)',
+      glowColor: 'rgba(214, 79, 56, 0.28)',
     },
   ];
 
@@ -72,7 +96,6 @@ export const CompliancePulseCard: React.FC<CompliancePulseCardProps> = ({
   };
 
   // Compute proportional semicircular arc angles across the 3 live health buckets
-  const totalActive = Math.max(1, normalCount + attentionCount + criticalCount);
   const nonZeroBuckets = [normalCount, attentionCount, criticalCount].filter((c) => c > 0).length;
   const gapDeg = 14;
   const usableDeg = 179 - Math.max(0, nonZeroBuckets - 1) * gapDeg;
@@ -106,8 +129,19 @@ export const CompliancePulseCard: React.FC<CompliancePulseCardProps> = ({
       ? { start: cursor, end: Math.max(1, cursor - normCritical) }
       : null;
 
-  const getOpacity = (bucket: HealthBucketKey) =>
-    hoveredBucket && hoveredBucket !== bucket ? 0.32 : 1;
+  const activeBucketMeta = activeBucket
+    ? healthBuckets.find((b) => b.key === activeBucket) ?? null
+    : null;
+
+  // Semicircular track path & focused single-status radial gauge geometry
+  const radius = 74;
+  const semiCircumference = Math.PI * radius;
+  const focusedRatio = activeBucketMeta ? activeBucketMeta.count / totalActive : 0;
+  const focusedDashOffset = semiCircumference * (1 - Math.max(0.04, focusedRatio));
+
+  const toggleBucket = (key: HealthBucketKey) => {
+    setSelectedBucket((prev) => (prev === key ? null : key));
+  };
 
   return (
     <section
@@ -119,9 +153,18 @@ export const CompliancePulseCard: React.FC<CompliancePulseCardProps> = ({
         <h2 className="text-[16.5px] font-medium tracking-[-0.015em] text-[#171B1E]">
           {title}
         </h2>
+        {selectedBucket && (
+          <button
+            type="button"
+            onClick={() => setSelectedBucket(null)}
+            className="text-[11px] font-medium text-[#0F766E] hover:text-[#0B5E57] transition-colors cursor-pointer"
+          >
+            All
+          </button>
+        )}
       </div>
 
-      {/* 3-Segment Semi-Circular Gradient Arc Gauge reflecting live portfolio health */}
+      {/* Dynamic Semi-Circular Gradient Arc Gauge reflecting Overall / Normal / Attention / Risk */}
       <div className="relative mx-auto mt-1 flex w-full max-w-[228px] flex-col items-center">
         <svg
           viewBox="0 0 220 116"
@@ -145,89 +188,154 @@ export const CompliancePulseCard: React.FC<CompliancePulseCardProps> = ({
             </linearGradient>
           </defs>
 
-          {/* Segment 1: projects operating normally */}
-          {normalArc && (
-            <path
-              d={describeArc(110, 102, 74, normalArc.start, normalArc.end)}
-              fill="none"
-              stroke="url(#healthSegNormal)"
-              strokeWidth="14.5"
-              strokeLinecap="round"
-              opacity={getOpacity('normal')}
-              className="transition-opacity duration-200 cursor-pointer"
-              onMouseEnter={() => setHoveredBucket('normal')}
-              onMouseLeave={() => setHoveredBucket(null)}
-            />
-          )}
+          {/* Subtle frosted semicircular track */}
+          <path
+            d={describeArc(110, 102, radius, 180, 0)}
+            fill="none"
+            stroke="rgba(23, 27, 30, 0.065)"
+            strokeWidth="14.5"
+            strokeLinecap="round"
+          />
 
-          {/* Segment 2: projects need attention */}
-          {attentionArc && (
+          {activeBucketMeta ? (
+            /* Focused Single-Status Radial Progress Arc (changes dynamically for Normal / Attention / Risk) */
             <path
-              d={describeArc(110, 102, 74, attentionArc.start, attentionArc.end)}
+              d={describeArc(110, 102, radius, 180, 0)}
               fill="none"
-              stroke="url(#healthSegAttention)"
-              strokeWidth="14.5"
+              stroke={activeBucketMeta.strokeUrl}
+              strokeWidth="15.5"
               strokeLinecap="round"
-              opacity={getOpacity('attention')}
-              className="transition-opacity duration-200 cursor-pointer"
-              onMouseEnter={() => setHoveredBucket('attention')}
-              onMouseLeave={() => setHoveredBucket(null)}
+              strokeDasharray={semiCircumference}
+              strokeDashoffset={focusedDashOffset}
+              style={{
+                filter: `drop-shadow(0 4px 10px ${activeBucketMeta.glowColor})`,
+                transition: 'stroke-dashoffset 420ms cubic-bezier(0.22, 1, 0.36, 1), stroke 240ms ease',
+              }}
+              className="cursor-pointer"
+              onClick={() => setSelectedBucket(null)}
             />
-          )}
+          ) : (
+            /* Composite 3-Segment Portfolio Arcs */
+            <>
+              {normalArc && (
+                <path
+                  d={describeArc(110, 102, radius, normalArc.start, normalArc.end)}
+                  fill="none"
+                  stroke="url(#healthSegNormal)"
+                  strokeWidth="14.5"
+                  strokeLinecap="round"
+                  className="transition-all duration-300 cursor-pointer"
+                  onMouseEnter={() => setHoveredBucket('normal')}
+                  onMouseLeave={() => setHoveredBucket(null)}
+                  onClick={() => toggleBucket('normal')}
+                />
+              )}
 
-          {/* Segment 3: projects at critical risk */}
-          {criticalArc && (
-            <path
-              d={describeArc(110, 102, 74, criticalArc.start, criticalArc.end)}
-              fill="none"
-              stroke="url(#healthSegCritical)"
-              strokeWidth="14.5"
-              strokeLinecap="round"
-              opacity={getOpacity('critical')}
-              className="transition-opacity duration-200 cursor-pointer"
-              onMouseEnter={() => setHoveredBucket('critical')}
-              onMouseLeave={() => setHoveredBucket(null)}
-            />
+              {attentionArc && (
+                <path
+                  d={describeArc(110, 102, radius, attentionArc.start, attentionArc.end)}
+                  fill="none"
+                  stroke="url(#healthSegAttention)"
+                  strokeWidth="14.5"
+                  strokeLinecap="round"
+                  className="transition-all duration-300 cursor-pointer"
+                  onMouseEnter={() => setHoveredBucket('attention')}
+                  onMouseLeave={() => setHoveredBucket(null)}
+                  onClick={() => toggleBucket('attention')}
+                />
+              )}
+
+              {criticalArc && (
+                <path
+                  d={describeArc(110, 102, radius, criticalArc.start, criticalArc.end)}
+                  fill="none"
+                  stroke="url(#healthSegCritical)"
+                  strokeWidth="14.5"
+                  strokeLinecap="round"
+                  className="transition-all duration-300 cursor-pointer"
+                  onMouseEnter={() => setHoveredBucket('critical')}
+                  onMouseLeave={() => setHoveredBucket(null)}
+                  onClick={() => toggleBucket('critical')}
+                />
+              )}
+            </>
           )}
         </svg>
 
-        {/* Centered Metric Value inside Arch */}
-        <div className="pointer-events-none absolute bottom-[8px] flex flex-col items-center text-center">
-          <span className="text-[11px] font-normal text-[#5C534D]">
-            Health Score
+        {/* Centered Metric Value inside Arch — dynamically adapts to Normal / Attention / Risk */}
+        <div className="pointer-events-none absolute bottom-[6px] flex flex-col items-center text-center">
+          <span
+            className={`text-[11px] font-medium transition-colors ${
+              activeBucketMeta ? activeBucketMeta.accentTextClass : 'text-[#5C534D]'
+            }`}
+          >
+            {activeBucketMeta ? activeBucketMeta.shortTitle : 'Health Score'}
           </span>
-          <div className="mt-0.5 flex items-baseline justify-center tabular-nums leading-none">
-            <span className="text-[29px] font-semibold tracking-[-0.025em] text-[#171B1E]">
-              {healthScore}
-            </span>
-            <span className="text-[15px] font-medium text-[#697278]">/100</span>
-          </div>
+          {activeBucketMeta ? (
+            <div className="mt-0.5 flex items-baseline justify-center tabular-nums leading-none">
+              <span
+                className={`text-[28px] font-semibold tracking-[-0.025em] ${activeBucketMeta.accentTextClass}`}
+              >
+                {activeBucketMeta.pct}%
+              </span>
+              <span className="ml-1 text-[12.5px] font-medium text-[#697278]">
+                ({activeBucketMeta.count}/{totalActive})
+              </span>
+            </div>
+          ) : (
+            <div className="mt-0.5 flex items-baseline justify-center tabular-nums leading-none">
+              <span className="text-[29px] font-semibold tracking-[-0.025em] text-[#171B1E]">
+                {healthScore}
+              </span>
+              <span className="text-[15px] font-medium text-[#697278]">/100</span>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Inner Frosted Project Health Breakdown */}
-      <div className="glass-inner mt-3 rounded-[16px] px-3.5 py-2.5 space-y-2">
-        {healthBuckets.map((item) => (
-          <div
-            key={item.key}
-            onMouseEnter={() => setHoveredBucket(item.key)}
-            onMouseLeave={() => setHoveredBucket(null)}
-            className={`flex items-center gap-2.5 rounded-md py-0.5 transition-opacity duration-150 cursor-default ${
-              hoveredBucket && hoveredBucket !== item.key ? 'opacity-50' : 'opacity-100'
-            }`}
-          >
-            <span
-              className={`h-[7px] w-[7px] shrink-0 rounded-full ${item.dotClass}`}
-              aria-hidden="true"
-            />
-            <span className="text-[12px] text-[#262E34] leading-snug">
-              <span className={`font-semibold tabular-nums ${item.accentTextClass}`}>
-                {item.count}
-              </span>{' '}
-              {item.label}
-            </span>
-          </div>
-        ))}
+      {/* Inner Frosted Interactive Project Health Breakdown */}
+      <div className="glass-inner mt-3 rounded-[16px] px-2.5 py-2 space-y-1">
+        {healthBuckets.map((item) => {
+          const isFocused = activeBucket === item.key;
+          const isDimmed = activeBucket !== null && !isFocused;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              aria-pressed={selectedBucket === item.key}
+              onClick={() => toggleBucket(item.key)}
+              onMouseEnter={() => setHoveredBucket(item.key)}
+              onMouseLeave={() => setHoveredBucket(null)}
+              className={`flex w-full items-center justify-between gap-2 rounded-[10px] px-2 py-1.5 text-left transition-all duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] ${
+                isFocused
+                  ? `${item.activeRowBg} opacity-100`
+                  : isDimmed
+                  ? 'opacity-55 hover:opacity-90'
+                  : 'hover:bg-white/60 opacity-100'
+              }`}
+            >
+              <span className="flex items-center gap-2.5 min-w-0">
+                <span
+                  className={`h-[7px] w-[7px] shrink-0 rounded-full ${item.dotClass}`}
+                  aria-hidden="true"
+                />
+                <span className="text-[12px] text-[#262E34] leading-snug truncate">
+                  <span className={`font-semibold tabular-nums ${item.accentTextClass}`}>
+                    {item.count}
+                  </span>{' '}
+                  {item.label}
+                </span>
+              </span>
+              <span
+                className={`text-[11px] font-medium tabular-nums shrink-0 ${
+                  isFocused ? item.accentTextClass : 'text-[#717C82]'
+                }`}
+              >
+                {item.pct}%
+              </span>
+            </button>
+          );
+        })}
       </div>
     </section>
   );

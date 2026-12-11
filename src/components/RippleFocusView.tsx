@@ -74,8 +74,8 @@ const EDGE_TYPES = {
   rippleEdge: RippleEdge,
 };
 
-const COL_X_GAP = 424;
-const ROW_Y_GAP = 196;
+const COL_X_GAP = 484;
+const ROW_Y_GAP = 204;
 
 interface GraphCanvasProps {
   analysis: RippleAnalysisResult;
@@ -101,6 +101,8 @@ const RippleFlowCanvas: React.FC<GraphCanvasProps> = ({
   onOpenInspector,
 }) => {
   const { zoomIn, zoomOut, fitView } = useReactFlow();
+  const [hoveredEdgeId, setHoveredEdgeId] = useState<string | null>(null);
+  const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
@@ -244,12 +246,20 @@ const RippleFlowCanvas: React.FC<GraphCanvasProps> = ({
         }
       }
 
+      const isHoveredChain =
+        hoveredEdgeId === edge.id ||
+        (hoveredNodeId !== null &&
+          (edge.source === hoveredNodeId || edge.target === hoveredNodeId));
+      const hasHoverFocus = hoveredEdgeId !== null || hoveredNodeId !== null;
+      const isDimmedByHover = !hasNarrowingFilter && hasHoverFocus && !isHoveredChain;
+      const edgeDimmed = !bothVisible || isDimmedByHover;
+
       return {
         id: edge.id,
         source: edge.source,
         target: edge.target,
         type: 'rippleEdge',
-        zIndex: edge.isCriticalPath ? 3 : 1,
+        zIndex: isHoveredChain ? 4 : edge.isCriticalPath ? 3 : 1,
         animated: false,
         markerEnd: {
           type: MarkerType.ArrowClosed,
@@ -261,16 +271,20 @@ const RippleFlowCanvas: React.FC<GraphCanvasProps> = ({
           stroke,
           strokeWidth,
           strokeDasharray,
-          opacity: bothVisible ? 1 : 0.22,
-          transition: 'opacity 180ms ease, stroke 180ms ease',
+          opacity: edgeDimmed ? 0.22 : 1,
+          transition: 'opacity 160ms ease, stroke 160ms ease, stroke-width 160ms ease',
         },
         data: {
           label: edge.label,
           labelColor,
           colSpan,
+          laneDiff,
+          inDeg,
+          outDeg,
           bendShiftX,
           labelAnchor,
-          isDimmed: !bothVisible,
+          isHighlighted: isHoveredChain,
+          isDimmed: edgeDimmed,
         },
       };
     });
@@ -287,6 +301,8 @@ const RippleFlowCanvas: React.FC<GraphCanvasProps> = ({
     recordTypeFilter,
     statusFilter,
     normalizedQuery,
+    hoveredEdgeId,
+    hoveredNodeId,
   ]);
 
   // Smoothly fit graph whenever disruption or resetCounter changes
@@ -313,8 +329,12 @@ const RippleFlowCanvas: React.FC<GraphCanvasProps> = ({
         nodeTypes={NODE_TYPES}
         edgeTypes={EDGE_TYPES}
         onNodeClick={handleNodeClick}
+        onNodeMouseEnter={(_e, node) => setHoveredNodeId(node.id)}
+        onNodeMouseLeave={() => setHoveredNodeId(null)}
+        onEdgeMouseEnter={(_e, edge) => setHoveredEdgeId(edge.id)}
+        onEdgeMouseLeave={() => setHoveredEdgeId(null)}
         fitView
-        fitViewOptions={{ padding: 0.18 }}
+        fitViewOptions={{ padding: 0.16 }}
         minZoom={0.45}
         maxZoom={1.6}
         nodesDraggable={false}

@@ -4,7 +4,7 @@ import {
   Calendar,
   User,
   FileText,
-  Waves,
+  Cpu,
   ArrowRight,
   Check,
   XCircle,
@@ -24,6 +24,7 @@ import {
 import {
   ApprovalDocumentAttachment,
   ApprovalStatus,
+  formatCurrencyText,
   formatInrAmount,
 } from '../data/operationsData';
 import { EnrichedApproval, formatShortDate } from '../data/operationsEngine';
@@ -254,7 +255,7 @@ export const ApprovalDetailPane: React.FC<ApprovalDetailPaneProps> = ({
         <section aria-label="Operational Impact" className="space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Waves className="h-4 w-4 text-[#0F766E]" />
+              <Cpu className="h-4 w-4 text-[#0F766E]" />
               <h3 className="text-[14px] font-medium text-[#171B1E]">
                 Operational Impact
               </h3>
@@ -266,7 +267,7 @@ export const ApprovalDetailPane: React.FC<ApprovalDetailPaneProps> = ({
                 onClick={() => onInspectRipple(approval.linkedTask!.id, approval.id)}
                 className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#0F766E] hover:bg-[#0D655E] px-3.5 text-[11.5px] font-medium text-white transition-colors cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
               >
-                <Waves className="h-3.5 w-3.5" />
+                <Cpu className="h-3.5 w-3.5" />
                 <span>Inspect Ripple</span>
               </button>
             )}
@@ -499,7 +500,7 @@ export const ApprovalDetailPane: React.FC<ApprovalDetailPaneProps> = ({
                                   {hl.label}
                                 </span>
                                 <span className="mt-0.5 block text-[12px] font-medium text-[#171B1E] tabular-nums">
-                                  {hl.value}
+                                  {formatCurrencyText(hl.value)}
                                 </span>
                               </div>
                             ))}

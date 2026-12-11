@@ -10,7 +10,7 @@ import {
   ListTodo,
   FileCheck2,
   Users,
-  Waves,
+  Cpu,
   FlaskConical,
   ArrowUpRight,
 } from 'lucide-react';
@@ -87,16 +87,6 @@ interface UnifiedSearchItem {
   target: GlobalSearchTarget;
 }
 
-const CATEGORY_TABS: { id: SearchCategoryFilter; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'project', label: 'Projects' },
-  { id: 'task', label: 'Tasks' },
-  { id: 'approval', label: 'Approvals' },
-  { id: 'resource', label: 'Resources' },
-  { id: 'disruption', label: 'Ripple' },
-  { id: 'scenario', label: 'Simulator' },
-];
-
 const CATEGORY_ICON: Record<
   Exclude<SearchCategoryFilter, 'all'>,
   React.ReactNode
@@ -105,7 +95,7 @@ const CATEGORY_ICON: Record<
   task: <ListTodo className="h-3.5 w-3.5 text-[#0F766E]" />,
   approval: <FileCheck2 className="h-3.5 w-3.5 text-[#B45309]" />,
   resource: <Users className="h-3.5 w-3.5 text-[#0F766E]" />,
-  disruption: <Waves className="h-3.5 w-3.5 text-[#C83E2B]" />,
+  disruption: <Cpu className="h-3.5 w-3.5 text-[#C83E2B]" />,
   scenario: <FlaskConical className="h-3.5 w-3.5 text-[#0F766E]" />,
 };
 
@@ -126,7 +116,6 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
   onJumpToSearchResult,
 }) => {
   const [query, setQuery] = useState('');
-  const [category, setCategory] = useState<SearchCategoryFilter>('all');
   const [activeIndex, setActiveIndex] = useState(0);
   const [agentName, setAgentName] = useState('');
   const [modelName, setModelName] = useState('standard-rule-engine');
@@ -238,44 +227,26 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
     return list;
   }, [projects, operationalApprovals, resources, disruptions, savedScenarios]);
 
+  const hasQuery = query.trim().length > 0;
+
   const filteredResults = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const matches = allSearchItems.filter((item) => {
-      if (category !== 'all' && item.category !== category) return false;
-      if (!q) return true;
-      return item.searchable.includes(q);
-    });
-    if (!q && category === 'all') {
-      // Balanced executive quick-pick mix when query is empty
-      const picked: UnifiedSearchItem[] = [];
-      for (const cat of [
-        'disruption',
-        'project',
-        'approval',
-        'task',
-        'resource',
-        'scenario',
-      ] as const) {
-        picked.push(
-          ...matches.filter((m) => m.category === cat).slice(0, 2)
-        );
-      }
-      return picked;
-    }
-    return matches.slice(0, 24);
-  }, [allSearchItems, category, query]);
+    if (!q) return [];
+    return allSearchItems
+      .filter((item) => item.searchable.includes(q))
+      .slice(0, 12);
+  }, [allSearchItems, query]);
 
   useEffect(() => {
     if (modal === 'search') {
       setQuery('');
-      setCategory('all');
       setActiveIndex(0);
     }
   }, [modal]);
 
   useEffect(() => {
     setActiveIndex(0);
-  }, [query, category]);
+  }, [query]);
 
   useEffect(() => {
     if (!modal) return;
@@ -313,76 +284,54 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#18181B]/25 p-4 backdrop-blur-[4px]"
+      className={`fixed inset-0 z-50 flex justify-center p-4 transition-opacity ${
+        modal === 'search'
+          ? 'items-start pt-[16vh] bg-[#14282C]/18 backdrop-blur-[8px]'
+          : 'items-center bg-[#18181B]/22 backdrop-blur-[4px]'
+      }`}
       onClick={onClose}
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[580px] overflow-hidden rounded-[22px] border border-white/90 bg-[#F6FAFA]/96 backdrop-blur-2xl shadow-[0_24px_60px_-15px_rgba(15,35,45,0.28)]"
-      >
-        {/* Real Cross-Workspace Global Search */}
-        {modal === 'search' && (
-          <div className="flex flex-col">
-            <div className="flex items-center gap-2.5 border-b border-[#171B1E]/[0.08] bg-white/85 px-5 py-3.5">
-              <Search className="h-4 w-4 shrink-0 text-[#0F766E]" />
-              <input
-                type="text"
-                autoFocus
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search projects, tasks, approvals, resources, disruptions..."
-                className="w-full bg-transparent text-[13.5px] text-[#171B1E] placeholder:text-[#78848C] focus:outline-none"
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery('')}
-                  className="text-[11px] font-medium text-[#647178] hover:text-[#171B1E] cursor-pointer"
-                >
-                  Clear
-                </button>
-              )}
+      {modal === 'search' ? (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="insight-fade-in flex w-full max-w-[540px] flex-col overflow-hidden rounded-[20px] border border-white/95 bg-white/86 backdrop-blur-2xl shadow-[0_20px_50px_-14px_rgba(16,44,50,0.20),inset_0_1px_0_rgba(255,255,255,0.96)]"
+        >
+          <div className="flex items-center gap-3 px-4 py-3.5 sm:px-5">
+            <Search className="h-4 w-4 shrink-0 text-[#5C6870] stroke-[1.9]" />
+            <input
+              type="text"
+              autoFocus
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search Ordyne..."
+              aria-label="Search Ordyne"
+              className="w-full bg-transparent text-[15px] text-[#171B1E] placeholder:text-[#78878E] focus:outline-none"
+            />
+            {query && (
               <button
                 type="button"
-                onClick={onClose}
-                aria-label="Close search"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#171B1E]/[0.08] bg-white text-[#52525B] hover:text-[#171B1E] cursor-pointer"
+                onClick={() => setQuery('')}
+                className="shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-medium text-[#5C6870] hover:bg-black/[0.05] hover:text-[#171B1E] transition-colors cursor-pointer"
               >
-                <X className="h-3.5 w-3.5" />
+                Clear
               </button>
-            </div>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close search"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#5C6870] hover:bg-black/[0.06] hover:text-[#171B1E] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#171B1E]/25"
+            >
+              <X className="h-4 w-4 stroke-[1.9]" />
+            </button>
+          </div>
 
-            {/* Category Filter Strip */}
-            <div className="flex items-center gap-1 overflow-x-auto border-b border-[#171B1E]/[0.07] bg-white/65 px-4 py-2">
-              {CATEGORY_TABS.map((tab) => {
-                const active = category === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setCategory(tab.id)}
-                    className={`rounded-full px-2.5 py-1 text-[11.5px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
-                      active
-                        ? 'bg-[#0F766E] text-white'
-                        : 'text-[#52525B] hover:bg-white hover:text-[#171B1E]'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Results List */}
-            <div className="max-h-[340px] overflow-y-auto p-2.5">
+          {/* Results appear only once the user types */}
+          {hasQuery && (
+            <div className="max-h-[340px] overflow-y-auto border-t border-black/[0.06] bg-white/55 p-2">
               {filteredResults.length === 0 ? (
-                <div className="py-10 text-center">
-                  <p className="text-[13px] font-medium text-[#171B1E]">
-                    No matching records found
-                  </p>
-                  <p className="mt-1 text-[12px] text-[#647178]">
-                    Try searching by project code, assignee, equipment name, or approval ID.
-                  </p>
+                <div className="py-8 text-center text-[13px] text-[#5C6870]">
+                  No matching results for &ldquo;{query.trim()}&rdquo;
                 </div>
               ) : (
                 <div className="space-y-1">
@@ -408,21 +357,21 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                           }
                           onClose();
                         }}
-                        className={`flex w-full items-center justify-between gap-3 rounded-[12px] px-3 py-2.5 text-left transition-colors cursor-pointer ${
+                        className={`flex w-full items-center justify-between gap-3 rounded-[13px] border px-3 py-2.5 text-left transition-all cursor-pointer ${
                           isFocused
-                            ? 'bg-white shadow-[0_2px_10px_-3px_rgba(24,50,60,0.08)]'
-                            : 'hover:bg-white/75'
+                            ? 'border-black/[0.07] bg-white/95 shadow-[0_4px_12px_-6px_rgba(23,27,30,0.12)]'
+                            : 'border-transparent hover:bg-white/75'
                         }`}
                       >
                         <div className="flex min-w-0 items-center gap-2.5">
-                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] border border-[#171B1E]/[0.07] bg-[#F8FAFA]">
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-white/95 bg-white/85 shadow-2xs">
                             {CATEGORY_ICON[item.category]}
                           </span>
                           <div className="min-w-0">
-                            <div className="truncate text-[12.5px] font-medium text-[#171B1E]">
+                            <div className="truncate text-[13px] font-medium text-[#171B1E]">
                               {item.title}
                             </div>
-                            <div className="truncate text-[11px] text-[#647178]">
+                            <div className="truncate text-[11.5px] text-[#647178]">
                               {item.subtitle}
                             </div>
                           </div>
@@ -434,7 +383,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                           >
                             {item.meta}
                           </span>
-                          <ArrowUpRight className="h-3.5 w-3.5 text-[#8A959C]" />
+                          <ArrowUpRight className="h-3.5 w-3.5 text-[#7A8990]" />
                         </div>
                       </button>
                     );
@@ -442,14 +391,13 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                 </div>
               )}
             </div>
-
-            {/* Footer Keyboard Hint */}
-            <div className="flex items-center justify-between border-t border-[#171B1E]/[0.07] bg-white/75 px-4 py-2 text-[11px] text-[#647178]">
-              <span>Use ↑↓ to navigate · Enter to open workspace</span>
-              <span className="font-mono text-[10.5px]">Esc to close</span>
-            </div>
-          </div>
-        )}
+          )}
+        </div>
+      ) : (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="w-full max-w-[580px] overflow-hidden rounded-[22px] border border-white/90 bg-[#F6FAFA]/96 backdrop-blur-2xl shadow-[0_24px_60px_-15px_rgba(15,35,45,0.26)]"
+        >
 
         {/* Resources / Connectors Modal */}
         {modal === 'connect-data' && (
@@ -679,7 +627,7 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
                   required
                   value={agentName}
                   onChange={(e) => setAgentName(e.target.value)}
-                  placeholder="e.g. Tower A Utility Delay Watch"
+                  placeholder="e.g. Line A Supply Delay Watch"
                   className="w-full rounded-[10px] border border-[#DCE6E4] bg-white px-3 py-2 text-[13px] text-[#18181B] focus:border-[#0F766E] focus:outline-none"
                 />
               </div>
@@ -717,7 +665,8 @@ export const ActionModals: React.FC<ActionModalsProps> = ({
             </div>
           </form>
         )}
-      </div>
+        </div>
+      )}
     </div>
   );
 };

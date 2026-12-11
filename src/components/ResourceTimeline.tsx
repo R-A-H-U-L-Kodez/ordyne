@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Building2,
-  HardHat,
+  Briefcase,
   Plus,
   Wrench,
 } from 'lucide-react';
@@ -250,7 +250,7 @@ export const ResourceTimeline: React.FC<ResourceTimelineProps> = ({
     { key: 'All', label: 'All Resources', count: countsByKind.All },
     { key: 'People', label: 'People', count: countsByKind.People },
     { key: 'Equipment', label: 'Equipment', count: countsByKind.Equipment },
-    { key: 'Contractors', label: 'Contractors', count: countsByKind.Contractors },
+    { key: 'Contractors', label: 'Service Partners', count: countsByKind.Contractors },
   ];
 
   const granularityOptions: { key: TimelineGranularity; label: string }[] = [
@@ -493,10 +493,10 @@ export const ResourceTimeline: React.FC<ResourceTimelineProps> = ({
 
                 const subMeta =
                   res.kind === 'People'
-                    ? res.role ?? 'Site Engineer'
+                    ? res.role ?? 'Operations Specialist'
                     : res.kind === 'Equipment'
-                    ? res.equipmentCategory ?? 'Plant'
-                    : `${res.trade ?? 'Subcontractor'} · ${res.workforceSize ?? 0} crew`;
+                    ? res.equipmentCategory ?? 'Equipment'
+                    : `${res.trade ?? 'Service Partner'} · ${res.workforceSize ?? 0} staff`;
 
                 const displayLoadPct = isConflict
                   ? Math.max(res.activeUtilisationPct, res.peakUtilisationPct)
@@ -534,7 +534,7 @@ export const ResourceTimeline: React.FC<ResourceTimelineProps> = ({
                           ) : res.kind === 'Equipment' ? (
                             <Wrench className="h-3.5 w-3.5" />
                           ) : (
-                            <HardHat className="h-3.5 w-3.5" />
+                            <Briefcase className="h-3.5 w-3.5" />
                           )}
                         </span>
 

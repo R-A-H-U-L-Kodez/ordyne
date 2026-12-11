@@ -15,7 +15,13 @@ import { ResourcesView } from './components/ResourcesView';
 import { AssignResourceInput } from './components/AssignResourceModal';
 import { RippleFocusView } from './components/RippleFocusView';
 import { SimulatorView } from './components/SimulatorView';
+import {
+  IntelligencePromptRequest,
+  IntelligenceView,
+} from './components/IntelligenceView';
+import { OverviewAskOrdyne } from './components/OverviewAskOrdyne';
 import { SettingsView } from './components/SettingsView';
+import { IntelligenceNavigationAction } from './data/intelligenceEngine';
 import {
   INITIAL_APPROVALS,
   INITIAL_CHECKLIST,
@@ -39,6 +45,7 @@ import {
   ProjectTask,
   ResourceAllocation,
   ResourceAvailabilityOverride,
+  SITE_TEAM_DIRECTORY,
   formatInrAmount,
   getInitials,
   loadPersistedOrdyneSettings,
@@ -71,13 +78,36 @@ import {
 import { getRippleDisruptionEvents } from './data/rippleEngine';
 
 const DEMO_AGENT_POOL = [
-  { name: 'Claims-Checker', latency: '2.1s', latencyMs: 2100, tokens: '16.2K', cost: '$0.38', model: 'orbix-reasoner-v3' },
-  { name: 'KYC-Validator', latency: '1.1s', latencyMs: 1100, tokens: '8.7K', cost: '$0.17', model: 'orbix-verify-fast' },
-  { name: 'Policy-Sentry', latency: '1.9s', latencyMs: 1900, tokens: '14.5K', cost: '$0.31', model: 'orbix-sentinel-pro' },
-  { name: 'Swift-Analyzer', latency: '1.3s', latencyMs: 1300, tokens: '11.4K', cost: '$0.24', model: 'orbix-flash-2' },
+  { name: 'Claims-Checker', latency: '2.1s', latencyMs: 2100, tokens: '16.2K', cost: '$0.38', model: 'ordyne-reasoner-v3' },
+  { name: 'KYC-Validator', latency: '1.1s', latencyMs: 1100, tokens: '8.7K', cost: '$0.17', model: 'ordyne-verify-fast' },
+  { name: 'Policy-Sentry', latency: '1.9s', latencyMs: 1900, tokens: '14.5K', cost: '$0.31', model: 'ordyne-sentinel-pro' },
+  { name: 'Swift-Analyzer', latency: '1.3s', latencyMs: 1300, tokens: '11.4K', cost: '$0.24', model: 'ordyne-flash-2' },
 ];
 
+const WORKSPACE_STATE_STORAGE_KEY = 'ordyne_workspace_state_v1';
+
+interface PersistedWorkspaceState {
+  projects?: ConstructionProject[];
+  operationalApprovals?: OperationalApproval[];
+  resources?: EnterpriseResource[];
+  savedScenarios?: SimulatorScenario[];
+  reviewedAttentionIds?: string[];
+  selectedOrganisation?: OrganisationName | 'All Organisations';
+}
+
+const loadPersistedWorkspaceState = (): PersistedWorkspaceState => {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.localStorage.getItem(WORKSPACE_STATE_STORAGE_KEY);
+    if (!raw) return {};
+    return JSON.parse(raw) as PersistedWorkspaceState;
+  } catch {
+    return {};
+  }
+};
+
 export default function App() {
+  const initialWorkspace = useMemo(() => loadPersistedWorkspaceState(), []);
   const [ordyneSettings, setOrdyneSettings] = useState<OrdyneSettingsState>(() =>
     loadPersistedOrdyneSettings()
   );
@@ -94,27 +124,112 @@ export default function App() {
   const [isDemoRunning] = useState(false);
   const [demoTick, setDemoTick] = useState(0);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [projects, setProjects] = useState<ConstructionProject[]>(
-    INITIAL_OPERATIONS_PROJECTS
+  const [projects, setProjects] = useState<ConstructionProject[]>(() =>
+    Array.isArray(initialWorkspace.projects) && initialWorkspace.projects.length > 0
+      ? initialWorkspace.projects
+      : INITIAL_OPERATIONS_PROJECTS
   );
-  const [operationalApprovals, setOperationalApprovals] = useState<OperationalApproval[]>(
-    INITIAL_OPERATIONAL_APPROVALS
+  const [operationalApprovals, setOperationalApprovals] = useState<OperationalApproval[]>(() =>
+    Array.isArray(initialWorkspace.operationalApprovals) &&
+    initialWorkspace.operationalApprovals.length > 0
+      ? initialWorkspace.operationalApprovals
+      : INITIAL_OPERATIONAL_APPROVALS
   );
-  const [resources, setResources] = useState<EnterpriseResource[]>(
-    INITIAL_ENTERPRISE_RESOURCES
+  const [resources, setResources] = useState<EnterpriseResource[]>(() =>
+    Array.isArray(initialWorkspace.resources) && initialWorkspace.resources.length > 0
+      ? initialWorkspace.resources
+      : INITIAL_ENTERPRISE_RESOURCES
   );
   const [selectedOrganisation, setSelectedOrganisation] = useState<
     OrganisationName | 'All Organisations'
-  >('ApexBuild Constructions');
+  >(() => initialWorkspace.selectedOrganisation ?? 'Stratos Operations');
   const [focusedRippleTaskId, setFocusedRippleTaskId] = useState<string | null>(null);
   const [focusedRippleApprovalId, setFocusedRippleApprovalId] = useState<string | null>(null);
   const [rippleOrigin, setRippleOrigin] = useState<'nav' | 'tasks' | 'approvals' | 'resources'>('nav');
   const [simulatorDisruptionId, setSimulatorDisruptionId] = useState<string | null>(null);
   const [rippleDisruptionId, setRippleDisruptionId] = useState<string | null>(null);
-  const [savedScenarios, setSavedScenarios] = useState<SimulatorScenario[]>(
-    INITIAL_SAVED_SCENARIOS
+  const [savedScenarios, setSavedScenarios] = useState<SimulatorScenario[]>(() =>
+    Array.isArray(initialWorkspace.savedScenarios)
+      ? initialWorkspace.savedScenarios
+      : INITIAL_SAVED_SCENARIOS
   );
-  const [reviewedAttentionIds, setReviewedAttentionIds] = useState<string[]>([]);
+  const [reviewedAttentionIds, setReviewedAttentionIds] = useState<string[]>(() =>
+    Array.isArray(initialWorkspace.reviewedAttentionIds)
+      ? initialWorkspace.reviewedAttentionIds
+      : []
+  );
+  const [pendingIntelligencePrompt, setPendingIntelligencePrompt] =
+    useState<IntelligencePromptRequest | null>(null);
+  const [focusedProjectRequest, setFocusedProjectRequest] = useState<{
+    id: string;
+    nonce: number;
+  } | null>(null);
+  const [focusedTaskRequest, setFocusedTaskRequest] = useState<{
+    id: string;
+    nonce: number;
+  } | null>(null);
+  const [focusedApprovalRequest, setFocusedApprovalRequest] = useState<{
+    id: string;
+    nonce: number;
+  } | null>(null);
+  const [focusedResourceRequest, setFocusedResourceRequest] = useState<{
+    id: string;
+    nonce: number;
+  } | null>(null);
+
+  useEffect(() => {
+    try {
+      const payload: PersistedWorkspaceState = {
+        projects,
+        operationalApprovals,
+        resources,
+        savedScenarios,
+        reviewedAttentionIds,
+        selectedOrganisation,
+      };
+      window.localStorage.setItem(
+        WORKSPACE_STATE_STORAGE_KEY,
+        JSON.stringify(payload)
+      );
+    } catch {
+      // Ignore storage quota errors gracefully
+    }
+  }, [
+    projects,
+    operationalApprovals,
+    resources,
+    savedScenarios,
+    reviewedAttentionIds,
+    selectedOrganisation,
+  ]);
+
+  const primaryUserName = useMemo(() => {
+    const activeUser = ordyneSettings.users.find((u) => u.status === 'Active');
+    return activeUser?.name?.trim() || CURRENT_USER_NAME;
+  }, [ordyneSettings.users]);
+
+  const primaryFirstName = useMemo(
+    () => primaryUserName.split(/\s+/)[0] || 'Atlas',
+    [primaryUserName]
+  );
+
+  const syncedTeamDirectory = useMemo(() => {
+    const settingsActiveNames = ordyneSettings.users
+      .filter((u) => u.status === 'Active')
+      .map((u) => u.name.trim())
+      .filter(Boolean);
+    return Array.from(new Set([...settingsActiveNames, ...SITE_TEAM_DIRECTORY]));
+  }, [ordyneSettings.users]);
+
+  const handleAskOrdyneFromOverview = (prompt: string) => {
+    const trimmed = prompt.trim();
+    if (!trimmed) return;
+    setPendingIntelligencePrompt({
+      id: `ask-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      prompt: trimmed,
+    });
+    setActiveSection('intelligence');
+  };
 
   // Sync display date, time & currency preferences globally across Ordyne
   setActiveDisplayPreferences(
@@ -242,7 +357,7 @@ export default function App() {
     if (topDisruption) {
       items.push({
         id: `attn-disruption-${topDisruption.id}`,
-        label: `Simulate ${topDisruption.projectName} recovery`,
+        label: `Model ${topDisruption.projectName} recovery in Foresight`,
         description: `${topDisruption.title} (+${topDisruption.liveDelayDays}d impact)`,
         targetSection: 'simulator',
         targetDisruptionId: topDisruption.id,
@@ -340,6 +455,7 @@ export default function App() {
   };
 
   const handleJumpToSearchResult = (target: GlobalSearchTarget) => {
+    const nonce = Date.now();
     if (target.kind === 'project') {
       if (
         selectedOrganisation !== 'All Organisations' &&
@@ -347,23 +463,54 @@ export default function App() {
       ) {
         setSelectedOrganisation(target.organisation);
       }
+      setFocusedProjectRequest({ id: target.id, nonce });
       setActiveSection('operations');
-      showToast(`Opened Operations for ${target.id}`);
+      showToast(`Opened ${target.id} workspace`);
       return;
     }
     if (target.kind === 'task') {
+      const parentProject = projects.find((p) => p.id === target.projectId);
+      if (
+        parentProject &&
+        selectedOrganisation !== 'All Organisations' &&
+        selectedOrganisation !== parentProject.organisation
+      ) {
+        setSelectedOrganisation(parentProject.organisation);
+      }
+      setFocusedTaskRequest({ id: target.id, nonce });
       setActiveSection('tasks');
-      showToast('Jumped to Tasks workspace');
+      showToast('Opened task details');
       return;
     }
     if (target.kind === 'approval') {
+      const matchApproval = operationalApprovals.find((a) => a.id === target.id);
+      const parentProject = matchApproval
+        ? projects.find((p) => p.id === matchApproval.projectId)
+        : null;
+      if (
+        parentProject &&
+        selectedOrganisation !== 'All Organisations' &&
+        selectedOrganisation !== parentProject.organisation
+      ) {
+        setSelectedOrganisation(parentProject.organisation);
+      }
+      setFocusedApprovalRequest({ id: target.id, nonce });
       setActiveSection('approvals');
-      showToast(`Opened Approvals for ${target.id}`);
+      showToast(`Opened approval ${target.id}`);
       return;
     }
     if (target.kind === 'resource') {
+      const matchResource = resources.find((r) => r.id === target.id);
+      if (
+        matchResource &&
+        selectedOrganisation !== 'All Organisations' &&
+        selectedOrganisation !== matchResource.organisation
+      ) {
+        setSelectedOrganisation(matchResource.organisation);
+      }
+      setFocusedResourceRequest({ id: target.id, nonce });
       setActiveSection('resources');
-      showToast('Opened Resources schedule');
+      showToast('Opened resource details');
       return;
     }
     if (target.kind === 'disruption') {
@@ -378,7 +525,7 @@ export default function App() {
       setSimulatorDisruptionId(target.disruptionId);
       setRippleDisruptionId(target.disruptionId);
       setActiveSection('simulator');
-      showToast('Loaded scenario context in Simulator');
+      showToast('Loaded scenario context in Foresight');
     }
   };
 
@@ -464,7 +611,7 @@ export default function App() {
     expectedCompletion: string;
     status: ProjectStatus;
   }) => {
-    const prefix = input.organisation === 'ApexBuild Constructions' ? 'APX' : 'VNG';
+    const prefix = input.organisation === 'Stratos Operations' ? 'APX' : 'VNG';
     const nextNum = 240 + projects.length;
     const id = `${prefix}-${nextNum}`;
     const initials = input.manager
@@ -493,39 +640,39 @@ export default function App() {
       startYear: startYearMatch ? Number(startYearMatch[0]) : 2026,
       expectedCompletion: input.expectedCompletion,
       completionYear: endYearMatch ? Number(endYearMatch[0]) : 2027,
-      nextMilestone: 'Site mobilisation & baseline drawings',
+      nextMilestone: 'Rollout kickoff & baseline operating plan',
       nextMilestoneDue: '14d',
       updatedAgo: 'Just now',
       teamMembers: [
         { initials, name: input.manager, tone: 'bg-[#0F766E] text-white' },
-        { initials: 'SN', name: 'Suresh Nair', tone: 'bg-[#E8663A] text-white' },
-        { initials: 'KJ', name: 'Kavita Joshi', tone: 'bg-[#3B6D8C] text-white' },
+        { initials: 'LC', name: 'Lucas Carter', tone: 'bg-[#E8663A] text-white' },
+        { initials: 'SA', name: 'Sofia Alvarez', tone: 'bg-[#3B6D8C] text-white' },
       ],
       milestones: [
         {
           id: `${id}-m1`,
-          title: 'Site mobilisation & baseline drawings',
-          phase: 'Phase 1 · Enabling',
+          title: 'Rollout kickoff & baseline operating plan',
+          phase: 'Phase 1 · Launch Prep',
           targetDate: input.startDate,
           status: 'Active',
           owner: input.manager,
         },
         {
           id: `${id}-m2`,
-          title: 'Site digging & base foundation pour',
-          phase: 'Phase 2 · Foundation',
+          title: 'Core systems deployment & readiness check',
+          phase: 'Phase 2 · Execution',
           targetDate: input.expectedCompletion,
           status: 'Upcoming',
-          owner: 'Suresh Nair',
+          owner: 'Lucas Carter',
         },
       ],
       tasks: [
         {
           id: `${id}-t1`,
           code: `${id}-01`,
-          title: 'Share final building plans & crew kickoff schedule',
+          title: 'Share operating rollout plan & team kickoff schedule',
           description:
-            'Send final approved building plans to the site lead and confirm the crew start schedule.',
+            'Send final approved rollout plan to the operations lead and confirm the team kickoff schedule.',
           group: 'In Progress',
           priority: 'High',
           assignee: input.manager,
@@ -540,7 +687,7 @@ export default function App() {
               id: `${id}-t1-log1`,
               timestamp: 'Just now',
               actor: input.manager,
-              message: 'Created initial project kickoff task',
+              message: 'Created initial initiative kickoff task',
             },
           ],
         },
@@ -548,7 +695,7 @@ export default function App() {
       resources: [
         {
           id: `${id}-r1`,
-          name: 'Site Setup & Survey Crew (16 workers)',
+          name: 'Rollout & Implementation Team (16 specialists)',
           category: 'Workforce',
           allocation: '16 / 20 assigned',
           utilisationPct: 72,
@@ -572,11 +719,11 @@ export default function App() {
         {
           id: `${id}-rk1`,
           code: `RSK-${nextNum}-01`,
-          title: 'City site permit & utility line relocation timing',
+          title: 'Vendor onboarding & compliance clearance timing',
           category: 'Schedule',
           severity: 'Medium',
-          impact: 'Could delay digging start by 4 days',
-          mitigation: 'Utility relocation request submitted to city office in advance.',
+          impact: 'Could delay core rollout start by 4 days',
+          mitigation: 'Compliance packet and vendor SLA submitted ahead of schedule.',
           owner: input.manager,
           status: 'Mitigating',
         },
@@ -586,7 +733,7 @@ export default function App() {
           id: `${id}-ac1`,
           timestamp: 'Just now',
           actor: input.manager,
-          action: 'Created project portfolio record',
+          action: 'Created operational initiative record',
           target: input.name,
           status: 'Completed',
         },
@@ -886,7 +1033,7 @@ export default function App() {
           input.category === 'Purchase Requests'
             ? 'Vendor Quote'
             : input.category === 'Budget Variations'
-            ? 'BOQ Variation'
+            ? 'Budget Change'
             : input.category === 'Resource Requests'
             ? 'Resource Plan'
             : 'Inspection Report',
@@ -1273,7 +1420,7 @@ export default function App() {
     const approvalRecord: OperationalApproval = {
       id: code,
       code,
-      title: `[Simulator] ${scenario.name} — ${interventionLabel}`,
+      title: `[Foresight] ${scenario.name} — ${interventionLabel}`,
       category,
       projectId: evaluation.project.id,
       requestedBy: CURRENT_USER_NAME,
@@ -1284,7 +1431,7 @@ export default function App() {
       submittedDate: TODAY_ISO,
       dueDate: dueIso,
       status: 'Pending',
-      description: `Simulated recovery intervention for "${evaluation.disruption.title}". Projected milestone completion moves from ${formatShortDate(
+      description: `Foresight recovery intervention for "${evaluation.disruption.title}". Projected milestone completion moves from ${formatShortDate(
         evaluation.currentForecast.completionDate
       )} (current forecast) to ${formatShortDate(
         evaluation.proposed.completionDate
@@ -1292,7 +1439,7 @@ export default function App() {
       justification,
       linkedTaskId: evaluation.disruption.linkedTaskId,
       linkedMilestoneTitle: evaluation.baseline.milestoneName,
-      waitingActivity: `Proposed ${interventionLabel.toLowerCase()} intervention from Simulator is pending operational sign-off before execution.`,
+      waitingActivity: `Proposed ${interventionLabel.toLowerCase()} intervention from Foresight is pending operational sign-off before execution.`,
       potentialDelayImpact: `Without intervention, "${evaluation.baseline.milestoneName}" is forecast for ${formatShortDate(
         evaluation.currentForecast.completionDate
       )} (+${evaluation.currentForecast.scheduleDelayDays}d vs baseline).`,
@@ -1301,12 +1448,12 @@ export default function App() {
         {
           id: `${code}-sim-brief`,
           code: `SIM-${scenario.id}`,
-          name: `${scenario.name} — Simulator Impact Brief.pdf`,
+          name: `${scenario.name} — Foresight Impact Brief.pdf`,
           docType:
             category === 'Purchase Requests'
               ? 'Vendor Quote'
               : category === 'Budget Variations'
-              ? 'BOQ Variation'
+              ? 'Budget Change'
               : category === 'Resource Requests'
               ? 'Resource Plan'
               : 'Inspection Report',
@@ -1356,8 +1503,8 @@ export default function App() {
           timestamp: 'Just now',
           actor: CURRENT_USER_NAME,
           action: existingApproval
-            ? `Updated pending approval from Simulator (${scenario.name})`
-            : `Submitted simulated scenario "${scenario.name}" for approval`,
+            ? `Updated pending approval from Foresight (${scenario.name})`
+            : `Submitted Foresight scenario "${scenario.name}" for approval`,
         },
         ...(existingApproval?.history ?? []),
       ],
@@ -1400,21 +1547,111 @@ export default function App() {
     showToast('Default Ordyne configuration restored');
   };
 
+  const handleNavigateFromIntelligence = (action: IntelligenceNavigationAction) => {
+    if (action.type === 'ripple') {
+      if (action.disruptionId) {
+        setRippleDisruptionId(action.disruptionId);
+      }
+      setFocusedRippleTaskId(action.taskId ?? null);
+      setFocusedRippleApprovalId(action.approvalId ?? null);
+      setRippleOrigin('nav');
+      setActiveSection('ripple');
+      return;
+    }
+
+    if (action.type === 'foresight') {
+      if (action.disruptionId) {
+        setSimulatorDisruptionId(action.disruptionId);
+        setRippleDisruptionId(action.disruptionId);
+      }
+      setActiveSection('simulator');
+      showToast('Opened recovery scenario in Foresight');
+      return;
+    }
+
+    if (action.type === 'operations') {
+      if (action.projectId) {
+        const targetProj = projects.find((p) => p.id === action.projectId);
+        if (
+          targetProj &&
+          selectedOrganisation !== 'All Organisations' &&
+          selectedOrganisation !== targetProj.organisation
+        ) {
+          setSelectedOrganisation(targetProj.organisation);
+        }
+        setFocusedProjectRequest({ id: action.projectId, nonce: Date.now() });
+      }
+      setActiveSection('operations');
+      return;
+    }
+
+    if (action.type === 'tasks') {
+      if (action.taskId) {
+        setFocusedTaskRequest({ id: action.taskId, nonce: Date.now() });
+      }
+      setActiveSection('tasks');
+      return;
+    }
+
+    if (action.type === 'approvals') {
+      if (action.approvalId) {
+        setFocusedApprovalRequest({ id: action.approvalId, nonce: Date.now() });
+      }
+      setActiveSection('approvals');
+      return;
+    }
+
+    if (action.type === 'resources') {
+      setActiveSection('resources');
+    }
+  };
+
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden">
+    <div
+      className={`relative w-full overflow-x-clip ${
+        activeSection === 'intelligence'
+          ? 'h-[100dvh] overflow-hidden'
+          : 'min-h-screen'
+      }`}
+    >
       {/* Full-bleed Flowing Seafoam-Teal, Pearl & Apricot-Coral Silk Backdrop */}
       <SilkBackground theme={ordyneSettings.preferences.theme} />
 
       {/* Full-Screen Dashboard Content */}
-      <div className="relative z-10 flex min-h-screen w-full flex-col justify-between gap-5 px-4 py-4 sm:px-7 sm:py-5 lg:px-9 lg:py-6">
-          {/* Top Navigation Bar */}
-          <TopNav
-            activeSection={activeSection}
-            onSelectSection={handleSelectNavSection}
-            onOpenSearch={() => setActiveModal('search')}
-          />
+      <div
+        className={`relative z-10 flex w-full flex-col gap-5 px-4 py-4 sm:px-7 sm:py-5 lg:px-9 lg:py-6 ${
+          activeSection === 'intelligence'
+            ? 'h-full overflow-hidden'
+            : 'min-h-screen justify-between'
+        }`}
+      >
+        {/* Top Navigation Bar */}
+        <TopNav
+          activeSection={activeSection}
+          onSelectSection={handleSelectNavSection}
+          onOpenSearch={() => setActiveModal('search')}
+          userName={primaryUserName}
+          userInitials={getInitials(primaryUserName)}
+          companyName={ordyneSettings.organisation.companyName}
+          companyLogoDataUrl={ordyneSettings.organisation.logoDataUrl}
+        />
 
-          {activeSection === 'operations' ? (
+        {activeSection === 'intelligence' ? (
+          <div className="flex-1 min-h-0 flex flex-col">
+            <IntelligenceView
+              projects={projects}
+              approvals={operationalApprovals}
+              resources={resources}
+              savedScenarios={savedScenarios}
+              selectedOrganisation={selectedOrganisation}
+              operationalRules={ordyneSettings.operationalRules}
+              initialPromptRequest={pendingIntelligencePrompt}
+              onConsumeInitialPrompt={() => setPendingIntelligencePrompt(null)}
+              onTriggerNavigation={handleNavigateFromIntelligence}
+              onNotify={showToast}
+            />
+          </div>
+        ) : activeSection === 'operations' ? (
             <OperationsView
               projects={projects}
               selectedOrganisation={selectedOrganisation}
@@ -1423,6 +1660,9 @@ export default function App() {
               onToggleTask={handleToggleProjectTask}
               onAddTask={handleAddProjectTask}
               onCycleRiskStatus={handleCycleRiskStatus}
+              focusedProjectRequest={focusedProjectRequest}
+              onConsumeFocusedProject={() => setFocusedProjectRequest(null)}
+              teamDirectory={syncedTeamDirectory}
             />
           ) : activeSection === 'tasks' ? (
             <TasksView
@@ -1431,6 +1671,10 @@ export default function App() {
               onCreateTask={handleCreateCentralTask}
               onUpdateTask={handleUpdateCentralTask}
               onInspectRipple={handleInspectRippleFromTasks}
+              focusedTaskRequest={focusedTaskRequest}
+              onConsumeFocusedTask={() => setFocusedTaskRequest(null)}
+              teamDirectory={syncedTeamDirectory}
+              primaryUserName={primaryUserName}
             />
           ) : activeSection === 'approvals' ? (
             <ApprovalsView
@@ -1440,6 +1684,10 @@ export default function App() {
               onCreateApproval={handleCreateOperationalApproval}
               onDecision={handleOperationalApprovalDecision}
               onInspectRipple={handleInspectRippleFromApprovals}
+              focusedApprovalRequest={focusedApprovalRequest}
+              onConsumeFocusedApproval={() => setFocusedApprovalRequest(null)}
+              teamDirectory={syncedTeamDirectory}
+              primaryUserName={primaryUserName}
             />
           ) : activeSection === 'resources' ? (
             <ResourcesView
@@ -1451,6 +1699,8 @@ export default function App() {
               onRemoveAssignment={handleRemoveResourceAssignment}
               onUpdateAvailability={handleUpdateResourceAvailability}
               onInspectRipple={handleInspectRippleFromResources}
+              focusedResourceRequest={focusedResourceRequest}
+              onConsumeFocusedResource={() => setFocusedResourceRequest(null)}
             />
           ) : activeSection === 'ripple' ? (
             <RippleFocusView
@@ -1486,7 +1736,7 @@ export default function App() {
                 setSimulatorDisruptionId(disruptionId);
                 setRippleDisruptionId(disruptionId);
                 setActiveSection('simulator');
-                showToast('Loaded scenario into Simulator (baseline schedule unchanged)');
+                showToast('Loaded scenario into Foresight (baseline schedule unchanged)');
               }}
               onNavigateWorkspace={(section) => {
                 setActiveSection(section);
@@ -1534,13 +1784,13 @@ export default function App() {
               <div className="mt-1 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
                   <h1 className="text-[28px] sm:text-[33px] font-medium tracking-[-0.028em] text-[#171B1E] dark:text-white leading-[1.12]">
-                    {t.welcome}
+                    Welcome Back, {primaryFirstName}
                   </h1>
                 </div>
               </div>
 
-              {/* Upper Hero Split: Priority Attention (Left) + Luminous Silk Space (Center) + Operational Health (Right) */}
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-[290px_1fr_296px] xl:grid-cols-[302px_1fr_308px] items-start">
+              {/* Upper Hero Split: Priority Attention (Left) + Ask Ordyne Translucent Card (Center) + Operational Health (Right) */}
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-[290px_1fr_296px] xl:grid-cols-[302px_1fr_308px] items-stretch">
                 <GettingStartedCard
                   title={t.gettingStarted}
                   items={checklist}
@@ -1551,8 +1801,12 @@ export default function App() {
                   onNavigateItem={handleNavigateAttentionItem}
                 />
 
-                {/* Intentional open negative space revealing the luminous silk weave */}
-                <div className="hidden lg:block min-h-[250px]" aria-hidden="true" />
+                <div className="order-first md:col-span-2 lg:order-none lg:col-span-1 h-full">
+                  <OverviewAskOrdyne
+                    onSubmitPrompt={handleAskOrdyneFromOverview}
+                    organisationLabel={selectedOrganisation}
+                  />
+                </div>
 
                 <CompliancePulseCard
                   title={t.compliancePulse}
@@ -1600,13 +1854,14 @@ export default function App() {
                     setSimulatorDisruptionId(disruptionId);
                     setRippleDisruptionId(disruptionId);
                     setActiveSection('simulator');
-                    showToast('Loaded disruption into Simulator');
+                    showToast('Loaded disruption into Foresight');
                   }}
+                  onOpenIntelligence={() => handleSelectNavSection('intelligence')}
                 />
               </div>
             </>
           )}
-      </div>
+        </div>
 
       {/* Non-intrusive Action Feedback Toast */}
       {toastMessage && (

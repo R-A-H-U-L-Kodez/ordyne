@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Building2,
   Plus,
@@ -44,6 +44,9 @@ interface OperationsViewProps {
     assignee: string
   ) => void;
   onCycleRiskStatus: (projectId: string, riskId: string) => void;
+  focusedProjectRequest?: { id: string; nonce: number } | null;
+  onConsumeFocusedProject?: () => void;
+  teamDirectory?: string[];
 }
 
 type DateFilterOption =
@@ -77,14 +80,25 @@ export const OperationsView: React.FC<OperationsViewProps> = ({
   onToggleTask,
   onAddTask,
   onCycleRiskStatus,
+  focusedProjectRequest,
+  onConsumeFocusedProject,
+  teamDirectory,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'All' | ProjectStatus | 'Needs Attention'>('All');
   const [managerFilter, setManagerFilter] = useState<string>('All');
   const [dateFilter, setDateFilter] = useState<DateFilterOption>('All Dates');
-  const [viewMode, setViewMode] = useState<PortfolioViewMode>('grouped');
+  const [viewMode, setViewMode] = useState<PortfolioViewMode>('table');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [newProjectOpen, setNewProjectOpen] = useState(false);
+
+  useEffect(() => {
+    if (!focusedProjectRequest) return;
+    if (projects.some((p) => p.id === focusedProjectRequest.id)) {
+      setSelectedProjectId(focusedProjectRequest.id);
+    }
+    onConsumeFocusedProject?.();
+  }, [focusedProjectRequest, projects]);
 
   const orgProjects = useMemo(() => {
     if (selectedOrganisation === 'All Organisations') return projects;
@@ -171,7 +185,7 @@ export const OperationsView: React.FC<OperationsViewProps> = ({
             Operations
           </h1>
           <p className="mt-1.5 text-[13.5px] text-[#52525B]">
-            Manage and monitor all your construction projects.
+            Manage and monitor operational initiatives across every business unit.
           </p>
         </div>
 
@@ -384,19 +398,6 @@ export const OperationsView: React.FC<OperationsViewProps> = ({
             >
               <button
                 type="button"
-                onClick={() => setViewMode('grouped')}
-                aria-pressed={viewMode === 'grouped'}
-                className={`inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1.5 text-[12px] transition-colors cursor-pointer ${
-                  viewMode === 'grouped'
-                    ? 'bg-[#0F766E] text-white font-medium'
-                    : 'text-[#52525B] hover:text-[#18181B]'
-                }`}
-              >
-                <LayoutList className="h-3.5 w-3.5" />
-                <span>Grouped</span>
-              </button>
-              <button
-                type="button"
                 onClick={() => setViewMode('table')}
                 aria-pressed={viewMode === 'table'}
                 className={`inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1.5 text-[12px] transition-colors cursor-pointer ${
@@ -407,6 +408,19 @@ export const OperationsView: React.FC<OperationsViewProps> = ({
               >
                 <List className="h-3.5 w-3.5" />
                 <span>List</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('grouped')}
+                aria-pressed={viewMode === 'grouped'}
+                className={`inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1.5 text-[12px] transition-colors cursor-pointer ${
+                  viewMode === 'grouped'
+                    ? 'bg-[#0F766E] text-white font-medium'
+                    : 'text-[#52525B] hover:text-[#18181B]'
+                }`}
+              >
+                <LayoutList className="h-3.5 w-3.5" />
+                <span>Grouped</span>
               </button>
             </div>
           </div>
@@ -596,9 +610,10 @@ export const OperationsView: React.FC<OperationsViewProps> = ({
         open={newProjectOpen}
         defaultOrganisation={
           selectedOrganisation === 'All Organisations'
-            ? 'ApexBuild Constructions'
+            ? 'Stratos Operations'
             : selectedOrganisation
         }
+        managers={teamDirectory}
         onClose={() => setNewProjectOpen(false)}
         onCreateProject={onCreateProject}
       />

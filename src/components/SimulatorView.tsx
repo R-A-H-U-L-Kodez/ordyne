@@ -33,6 +33,7 @@ import {
   EnterpriseResource,
   OperationalApproval,
   OrganisationName,
+  formatCurrencyText,
   formatInrAmount,
   getActiveCurrencySymbol,
 } from '../data/operationsData';
@@ -473,7 +474,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
       <header className="mt-1 flex flex-col gap-3.5 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
           <h1 className="text-[28px] sm:text-[32px] font-medium tracking-[-0.025em] text-[#171B1E] leading-[1.12]">
-            Simulator
+            Foresight
           </h1>
           <p className="mt-1.5 text-[13.5px] text-[#52525B]">
             Test operational decisions and evaluate their impact before committing.
@@ -872,12 +873,12 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                       />
                     </div>
                     <p className="mt-1.5 text-[11px] leading-snug text-[#647178]">
-                      {
+                      {formatCurrencyText(
                         projectSuppliers.find(
                           (s) =>
                             s.id === draftScenario.alternateSupplier.supplierId
-                        )?.leadNote
-                      }
+                        )?.leadNote ?? ''
+                      )}
                     </p>
                   </div>
 

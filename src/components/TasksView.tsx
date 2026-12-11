@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Plus,
   Search,
@@ -8,7 +8,7 @@ import {
   ArrowUpDown,
   AlertTriangle,
   GitBranch,
-  Waves,
+  Cpu,
   Calendar,
   ArrowUpRight,
 } from 'lucide-react';
@@ -53,6 +53,10 @@ interface TasksViewProps {
     activityNote?: string
   ) => void;
   onInspectRipple: (taskId: string) => void;
+  focusedTaskRequest?: { id: string; nonce: number } | null;
+  onConsumeFocusedTask?: () => void;
+  teamDirectory?: string[];
+  primaryUserName?: string;
 }
 
 type QuickFilterKey = 'all' | 'mine' | 'overdue' | 'blocked' | 'completed';
@@ -86,6 +90,10 @@ export const TasksView: React.FC<TasksViewProps> = ({
   onCreateTask,
   onUpdateTask,
   onInspectRipple,
+  focusedTaskRequest,
+  onConsumeFocusedTask,
+  teamDirectory,
+  primaryUserName = CURRENT_USER_NAME,
 }) => {
   const [quickFilter, setQuickFilter] = useState<QuickFilterKey>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -109,12 +117,30 @@ export const TasksView: React.FC<TasksViewProps> = ({
     [projects, selectedOrganisation]
   );
 
+  useEffect(() => {
+    if (!focusedTaskRequest) return;
+    if (allTasks.some((t) => t.id === focusedTaskRequest.id)) {
+      setQuickFilter('all');
+      setSearchQuery('');
+      setProjectFilter('All');
+      setOwnerFilter('All');
+      setPriorityFilter('All');
+      setStatusFilter('All');
+      setDateFilter('All Dates');
+      setSelectedTaskId(focusedTaskRequest.id);
+    }
+    onConsumeFocusedTask?.();
+  }, [focusedTaskRequest, allTasks]);
+
   // Four summary KPIs computed strictly from central data
   const summary = useMemo(() => computeTaskSummary(allTasks), [allTasks]);
 
   const myTasksCount = useMemo(
-    () => allTasks.filter((t) => t.assignee === CURRENT_USER_NAME).length,
-    [allTasks]
+    () =>
+      allTasks.filter(
+        (t) => t.assignee === primaryUserName || t.assignee === CURRENT_USER_NAME
+      ).length,
+    [allTasks, primaryUserName]
   );
 
   const scopedProjects = useMemo(
@@ -134,7 +160,13 @@ export const TasksView: React.FC<TasksViewProps> = ({
     const q = searchQuery.trim().toLowerCase();
 
     const list = allTasks.filter((t) => {
-      if (quickFilter === 'mine' && t.assignee !== CURRENT_USER_NAME) return false;
+      if (
+        quickFilter === 'mine' &&
+        t.assignee !== primaryUserName &&
+        t.assignee !== CURRENT_USER_NAME
+      ) {
+        return false;
+      }
       if (quickFilter === 'overdue' && !t.isOverdue) return false;
       if (quickFilter === 'blocked' && t.statusLabel !== 'Blocked') return false;
       if (quickFilter === 'completed' && t.statusLabel !== 'Completed') return false;
@@ -464,19 +496,6 @@ export const TasksView: React.FC<TasksViewProps> = ({
             >
               <button
                 type="button"
-                onClick={() => setViewMode('list')}
-                aria-pressed={viewMode === 'list'}
-                className={`inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1.5 text-[12px] transition-colors cursor-pointer whitespace-nowrap ${
-                  viewMode === 'list'
-                    ? 'bg-[#0F766E] text-white font-medium'
-                    : 'text-[#52525B] hover:text-[#18181B]'
-                }`}
-              >
-                <List className="h-3.5 w-3.5" />
-                <span>List</span>
-              </button>
-              <button
-                type="button"
                 onClick={() => setViewMode('kanban')}
                 aria-pressed={viewMode === 'kanban'}
                 className={`inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1.5 text-[12px] transition-colors cursor-pointer whitespace-nowrap ${
@@ -487,6 +506,19 @@ export const TasksView: React.FC<TasksViewProps> = ({
               >
                 <Columns3 className="h-3.5 w-3.5" />
                 <span>Kanban</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('list')}
+                aria-pressed={viewMode === 'list'}
+                className={`inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1.5 text-[12px] transition-colors cursor-pointer whitespace-nowrap ${
+                  viewMode === 'list'
+                    ? 'bg-[#0F766E] text-white font-medium'
+                    : 'text-[#52525B] hover:text-[#18181B]'
+                }`}
+              >
+                <List className="h-3.5 w-3.5" />
+                <span>List</span>
               </button>
             </div>
           </div>
@@ -944,7 +976,7 @@ export const TasksView: React.FC<TasksViewProps> = ({
                                     }}
                                     className="inline-flex items-center gap-1 font-medium text-[#0F766E] hover:underline cursor-pointer"
                                   >
-                                    <Waves className="h-3 w-3" />
+                                    <Cpu className="h-3 w-3" />
                                     <span>
                                       Inspect Ripple ({rippleCount} downstream)
                                     </span>
@@ -1014,6 +1046,7 @@ export const TasksView: React.FC<TasksViewProps> = ({
         task={selectedTask}
         allTasks={allTasks}
         projects={projects}
+        teamDirectory={teamDirectory}
         onClose={() => setSelectedTaskId(null)}
         onSelectTask={(id) => setSelectedTaskId(id)}
         onUpdateTask={onUpdateTask}
@@ -1028,6 +1061,8 @@ export const TasksView: React.FC<TasksViewProps> = ({
         open={createOpen}
         projects={scopedProjects}
         defaultProjectId={projectFilter !== 'All' ? projectFilter : undefined}
+        teamDirectory={teamDirectory}
+        primaryUserName={primaryUserName}
         onClose={() => setCreateOpen(false)}
         onCreateTask={onCreateTask}
       />

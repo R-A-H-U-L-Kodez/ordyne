@@ -51,38 +51,38 @@ export interface ApprovalRequest {
 export const INITIAL_CHECKLIST: ChecklistItem[] = [
   {
     id: 'cable-delay',
-    label: 'Cable delivery delayed',
+    label: 'Key component shipment delayed',
     completed: false,
     weight: 20,
-    description: 'Electrical cable shipment delayed by 3 days, impacting floor installation.',
+    description: 'Core assembly shipment delayed by 3 days, impacting Production Line A.',
   },
   {
     id: 'approvals',
     label: 'Purchase approval pending',
     completed: false,
     weight: 20,
-    description: 'Vendor purchase order awaiting procurement sign-off for Tower B.',
+    description: 'Automated sorting units order awaiting procurement sign-off for Central Hub.',
   },
   {
     id: 'resource-conflict',
     label: 'Resource scheduling conflict',
     completed: false,
     weight: 20,
-    description: 'Tower crane and electrical crew double-booked across Sector 3 and 4.',
+    description: 'Shared assembly unit and automation specialists double-booked across Zones 2 and 3.',
   },
   {
     id: 'safety-permit',
-    label: 'Safety permit inspection due',
+    label: 'Compliance audit clearance due',
     completed: true,
     weight: 20,
-    description: 'Electrical safety clearance verified for Basement Level 2.',
+    description: 'Operating safety and compliance check verified for Cold-Chain Hub.',
   },
   {
     id: 'concrete-signoff',
-    label: 'Concrete strength quality sign-off',
+    label: 'Quality readiness sign-off',
     completed: true,
     weight: 20,
-    description: 'Lab strength test results logged and approved for Courtyard Floor.',
+    description: 'Batch testing results logged and approved for Packaging Line Expansion.',
   },
 ];
 
@@ -126,7 +126,7 @@ export const INITIAL_RUNS: LiveRun[] = [
     status: 'Live',
     tokens: '18.4K',
     cost: '$0.42',
-    model: 'orbix-reasoner-v3',
+    model: 'ordyne-reasoner-v3',
     policyChecks: ['DAT-001 Passed', 'APR-002 Passed'],
     traceId: 'tr_94f8a21c',
   },
@@ -139,7 +139,7 @@ export const INITIAL_RUNS: LiveRun[] = [
     status: 'Live',
     tokens: '9.1K',
     cost: '$0.19',
-    model: 'orbix-verify-fast',
+    model: 'ordyne-verify-fast',
     policyChecks: ['DAT-001 Passed', 'APR-002 Passed'],
     traceId: 'tr_82c1d07e',
   },
@@ -152,7 +152,7 @@ export const INITIAL_RUNS: LiveRun[] = [
     status: 'Closed',
     tokens: '31.7K',
     cost: '$0.78',
-    model: 'orbix-sentinel-pro',
+    model: 'ordyne-sentinel-pro',
     policyChecks: ['DAT-001 Passed', 'APR-002 Escalated'],
     traceId: 'tr_71b9e44a',
   },
@@ -165,7 +165,7 @@ export const INITIAL_RUNS: LiveRun[] = [
     status: 'Live',
     tokens: '12.6K',
     cost: '$0.26',
-    model: 'orbix-flash-2',
+    model: 'ordyne-flash-2',
     policyChecks: ['DAT-001 Passed', 'APR-002 Passed'],
     traceId: 'tr_60a4f19b',
   },
@@ -220,41 +220,71 @@ export interface ActiveProjectBar {
 }
 
 export const ACTIVE_PROJECT_BARS: ActiveProjectBar[] = [
-  { id: 'p1', name: 'Tower A Core', status: 'Normal', progressPct: 88, heightPct: 88, tone: 'teal' },
-  { id: 'p2', name: 'Tower B Frame', status: 'Normal', progressPct: 82, heightPct: 82, tone: 'teal' },
-  { id: 'p3', name: 'Podium Slab', status: 'Normal', progressPct: 91, heightPct: 91, tone: 'teal' },
-  { id: 'p4', name: 'Sector 2 Civil', status: 'Normal', progressPct: 78, heightPct: 78, tone: 'teal' },
-  { id: 'p5', name: 'West Facade', status: 'Normal', progressPct: 84, heightPct: 84, tone: 'teal' },
-  { id: 'p6', name: 'Basement L2', status: 'Normal', progressPct: 76, heightPct: 76, tone: 'teal' },
-  { id: 'p7', name: 'Site Drainage', status: 'Normal', progressPct: 94, heightPct: 94, tone: 'teal' },
-  { id: 'p8', name: 'Tower A Power', status: 'Attention', progressPct: 64, heightPct: 64, tone: 'amber' },
-  { id: 'p9', name: 'Tower B Cooling', status: 'Attention', progressPct: 68, heightPct: 68, tone: 'amber' },
-  { id: 'p10', name: 'Power Center', status: 'Attention', progressPct: 61, heightPct: 61, tone: 'amber' },
-  { id: 'p11', name: 'Cable Route', status: 'Critical', progressPct: 46, heightPct: 46, tone: 'coral' },
-  { id: 'p12', name: 'Sector 3 Crane', status: 'Critical', progressPct: 52, heightPct: 52, tone: 'coral' },
-  { id: 'p13', name: 'Phase 3 Tower C', status: 'Queued', progressPct: 24, heightPct: 36, tone: 'muted' },
-  { id: 'p14', name: 'Clubhouse Systems', status: 'Queued', progressPct: 18, heightPct: 32, tone: 'muted' },
-  { id: 'p15', name: 'Retail Lobby', status: 'Queued', progressPct: 0, heightPct: 26, tone: 'muted' },
-  { id: 'p16', name: 'Courtyard Deck', status: 'Queued', progressPct: 0, heightPct: 24, tone: 'muted' },
+  { id: 'p1', name: 'Line A Assembly', status: 'Normal', progressPct: 88, heightPct: 88, tone: 'teal' },
+  { id: 'p2', name: 'Central Fulfillment', status: 'Normal', progressPct: 82, heightPct: 82, tone: 'teal' },
+  { id: 'p3', name: 'Retail POS Rollout', status: 'Normal', progressPct: 91, heightPct: 91, tone: 'teal' },
+  { id: 'p4', name: 'Cold-Chain Hub', status: 'Normal', progressPct: 78, heightPct: 78, tone: 'teal' },
+  { id: 'p5', name: 'West Micro-Grid', status: 'Normal', progressPct: 84, heightPct: 84, tone: 'teal' },
+  { id: 'p6', name: 'ERP Rollout', status: 'Normal', progressPct: 76, heightPct: 76, tone: 'teal' },
+  { id: 'p7', name: 'Fleet Telemetry', status: 'Normal', progressPct: 94, heightPct: 94, tone: 'teal' },
+  { id: 'p8', name: 'Backup Power Hub', status: 'Attention', progressPct: 64, heightPct: 64, tone: 'amber' },
+  { id: 'p9', name: 'Automated Sorting', status: 'Attention', progressPct: 68, heightPct: 68, tone: 'amber' },
+  { id: 'p10', name: 'Packaging Line #2', status: 'Attention', progressPct: 61, heightPct: 61, tone: 'amber' },
+  { id: 'p11', name: 'Component Supply', status: 'Critical', progressPct: 46, heightPct: 46, tone: 'coral' },
+  { id: 'p12', name: 'Zone 3 Robotics', status: 'Critical', progressPct: 52, heightPct: 52, tone: 'coral' },
+  { id: 'p13', name: 'South Hub Launch', status: 'Queued', progressPct: 24, heightPct: 36, tone: 'muted' },
+  { id: 'p14', name: 'Solar Storage Expansion', status: 'Queued', progressPct: 18, heightPct: 32, tone: 'muted' },
+  { id: 'p15', name: 'Store Refresh Wave 2', status: 'Queued', progressPct: 0, heightPct: 26, tone: 'muted' },
+  { id: 'p16', name: 'East Cross-Dock', status: 'Queued', progressPct: 0, heightPct: 24, tone: 'muted' },
 ];
 
-// 2. Overdue Tasks 24-day trend bars (proportional heights, ending cleanly at 8 overdue today)
+// 2. Overdue Tasks 24-day multi-series severity data (High, Medium, Low summing to daily total; ends cleanly at 8 today)
 export interface OverdueTrendBar {
   dayLabel: string;
   count: number;
+  high: number;
+  medium: number;
+  low: number;
   heightPct: number;
   tone: 'teal' | 'coral';
 }
 
-const OVERDUE_DAILY_COUNTS = [
-  3, 4, 3, 5, 6, 5, 4, 3, 4, 5, 6, 7, 6, 5, 4, 5, 6, 7, 8, 9, 7, 6, 7, 8,
+const OVERDUE_DAILY_SERIES: { high: number; medium: number; low: number }[] = [
+  { high: 1, medium: 1, low: 1 },
+  { high: 1, medium: 2, low: 1 },
+  { high: 0, medium: 2, low: 1 },
+  { high: 1, medium: 2, low: 2 },
+  { high: 2, medium: 2, low: 2 },
+  { high: 2, medium: 2, low: 1 },
+  { high: 1, medium: 2, low: 1 },
+  { high: 1, medium: 1, low: 1 },
+  { high: 1, medium: 2, low: 1 },
+  { high: 2, medium: 2, low: 1 },
+  { high: 2, medium: 3, low: 1 },
+  { high: 3, medium: 2, low: 2 },
+  { high: 2, medium: 3, low: 1 },
+  { high: 2, medium: 2, low: 1 },
+  { high: 1, medium: 2, low: 1 },
+  { high: 2, medium: 2, low: 1 },
+  { high: 2, medium: 3, low: 1 },
+  { high: 3, medium: 3, low: 1 },
+  { high: 3, medium: 3, low: 2 },
+  { high: 4, medium: 3, low: 2 },
+  { high: 3, medium: 2, low: 2 },
+  { high: 2, medium: 3, low: 1 },
+  { high: 3, medium: 2, low: 2 },
+  { high: 3, medium: 3, low: 2 },
 ];
 
-export const OVERDUE_TREND_BARS: OverdueTrendBar[] = OVERDUE_DAILY_COUNTS.map((count, idx) => {
-  const daysAgo = OVERDUE_DAILY_COUNTS.length - 1 - idx;
+export const OVERDUE_TREND_BARS: OverdueTrendBar[] = OVERDUE_DAILY_SERIES.map((entry, idx) => {
+  const count = entry.high + entry.medium + entry.low;
+  const daysAgo = OVERDUE_DAILY_SERIES.length - 1 - idx;
   return {
     dayLabel: daysAgo === 0 ? 'Today' : `${daysAgo}d ago`,
     count,
+    high: entry.high,
+    medium: entry.medium,
+    low: entry.low,
     heightPct: Math.round((count / 10) * 100),
     tone: count >= 7 ? 'coral' : 'teal',
   };
@@ -289,11 +319,11 @@ export interface ResourceUtilisationCol {
 }
 
 const RESOURCE_GROUP_LABELS = [
-  'Building Crew A', 'Building Crew B', 'Steel Team', 'Framing A', 'Framing B',
-  'Masonry A', 'Masonry B', 'Plumbing A', 'Plumbing B', 'Concrete Crew',
-  'Site Logistics', 'Survey Team', 'Safety Ops', 'Tower Crane 1', 'Tower Crane 2',
-  'Cooling Team', 'Electrical A', 'Electrical B', 'System Testing', 'Standby Crew',
-  'Standby Techs', 'Backup Crane', 'Backup Lift', 'Reserve Team 1', 'Reserve Team 2',
+  'Production Team A', 'Production Team B', 'Assembly Specialists', 'Packaging A', 'Packaging B',
+  'Warehouse Ops A', 'Warehouse Ops B', 'Fulfillment A', 'Fulfillment B', 'Cold-Chain Ops',
+  'Fleet Logistics', 'Inventory Audit', 'Safety & Compliance', 'Assembly Unit 1', 'Assembly Unit 2',
+  'Automation Ops', 'Grid Ops A', 'Grid Ops B', 'Quality Testing', 'Standby Staff',
+  'Standby Techs', 'Backup Unit A', 'Backup Unit B', 'Reserve Team 1', 'Reserve Team 2',
 ];
 
 export const RESOURCE_UTILISATION_COLS: ResourceUtilisationCol[] = RESOURCE_GROUP_LABELS.map(
@@ -341,7 +371,7 @@ export const TRANSLATIONS: Record<
 > = {
   English: {
     dashboard: 'Dashboard',
-    welcome: 'Welcome Back, Rahul',
+    welcome: 'Welcome Back, Atlas',
     subtitle: 'Your AI control room - monitoring agents, costs, and compliance',
     newAgent: 'New Agent',
     connectData: 'Connect Data',
@@ -352,12 +382,12 @@ export const TRANSLATIONS: Record<
     gettingStarted: 'Priority Attention',
     compliancePulse: 'Operational Health',
     policyCoverage: 'Policy Coverage',
-    costForecast: 'Live Site Activity',
+    costForecast: 'Live Operations Activity',
     liveRuns: 'Ordyne Intelligence',
   },
   Deutsch: {
     dashboard: 'Dashboard',
-    welcome: 'Willkommen zurück, Orbix',
+    welcome: 'Willkommen zurück, Ordyne',
     subtitle: 'Dein KI-Kontrollraum – Agenten, Kosten und Compliance im Blick',
     newAgent: 'Neuer Agent',
     connectData: 'Daten verbinden',
@@ -373,7 +403,7 @@ export const TRANSLATIONS: Record<
   },
   Français: {
     dashboard: 'Tableau de bord',
-    welcome: 'Bon retour, Orbix',
+    welcome: 'Bon retour, Ordyne',
     subtitle: 'Votre salle de contrôle IA - suivi des agents, coûts et conformité',
     newAgent: 'Nouvel agent',
     connectData: 'Connecter données',
@@ -389,7 +419,7 @@ export const TRANSLATIONS: Record<
   },
   Español: {
     dashboard: 'Panel',
-    welcome: 'Bienvenido, Orbix',
+    welcome: 'Bienvenido, Ordyne',
     subtitle: 'Tu sala de control IA: monitoreo de agentes, costos y cumplimiento',
     newAgent: 'Nuevo Agente',
     connectData: 'Conectar Datos',
@@ -405,7 +435,7 @@ export const TRANSLATIONS: Record<
   },
   日本語: {
     dashboard: 'ダッシュボード',
-    welcome: 'おかえりなさい、Orbix',
+    welcome: 'おかえりなさい、Ordyne',
     subtitle: 'AIコントロールルーム - エージェント、コスト、コンプライアンスを監視',
     newAgent: '新規エージェント',
     connectData: 'データ接続',

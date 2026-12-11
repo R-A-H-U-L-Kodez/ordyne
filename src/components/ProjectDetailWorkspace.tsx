@@ -12,7 +12,7 @@ import {
   AlertTriangle,
   FileText,
   Clock,
-  HardHat,
+  Briefcase,
   ShieldAlert,
   Activity as ActivityIcon,
   Layers,
@@ -845,9 +845,9 @@ export const ProjectDetailWorkspace: React.FC<ProjectDetailWorkspaceProps> = ({
         <section className="glass-panel rounded-[22px] p-5 space-y-3.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <HardHat className="h-4 w-4 text-[#0F766E]" />
+              <Briefcase className="h-4 w-4 text-[#0F766E]" />
               <h2 className="text-[15px] font-medium text-[#18181B]">
-                Allocated Crews, Plant & Material Lots
+                Allocated Teams, Equipment & Supply Lots
               </h2>
             </div>
             <span className="text-[12px] text-[#52525B] tabular-nums">
@@ -924,7 +924,7 @@ export const ProjectDetailWorkspace: React.FC<ProjectDetailWorkspaceProps> = ({
             <div className="flex items-center gap-2">
               <FileText className="h-4 w-4 text-[#0F766E]" />
               <h2 className="text-[15px] font-medium text-[#18181B]">
-                Plans, Cost Sheets, Permits & Purchase Orders
+                Plans, Cost Sheets, Compliance & Purchase Orders
               </h2>
             </div>
 
@@ -940,7 +940,13 @@ export const ProjectDetailWorkspace: React.FC<ProjectDetailWorkspaceProps> = ({
                       : 'bg-white/75 border border-white text-[#52525B] hover:bg-white'
                   }`}
                 >
-                  {cat === 'BOQ' ? 'Cost Sheet' : cat === 'Drawing' ? 'Plan' : cat}
+                  {cat === 'BOQ'
+                    ? 'Cost Sheet'
+                    : cat === 'Drawing'
+                    ? 'Plan'
+                    : cat === 'Permit'
+                    ? 'Compliance'
+                    : cat}
                 </button>
               ))}
             </div>

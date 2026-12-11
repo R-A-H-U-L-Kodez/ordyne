@@ -43,21 +43,21 @@ export const INTERVENTION_OPTIONS: {
   },
   {
     id: 'additional-workforce',
-    label: 'Extra Crew',
+    label: 'Additional Staff',
     shortLabel: 'Workforce',
-    summary: 'Bring in extra workers to speed up affected tasks',
+    summary: 'Bring in extra specialists to speed up affected tasks',
   },
   {
     id: 'equipment-reassignment',
-    label: 'Move Equipment',
+    label: 'Reassign Equipment',
     shortLabel: 'Equipment',
-    summary: 'Shift a crane, mixer, or lift from another site to clear the bottleneck',
+    summary: 'Shift a shared unit or specialist system from another hub to clear the bottleneck',
   },
   {
     id: 'overtime',
-    label: 'Overtime Shifts',
+    label: 'Extended Shifts',
     shortLabel: 'Overtime',
-    summary: 'Add extra evening hours across active workdays',
+    summary: 'Add extra shift hours across active operating days',
   },
   {
     id: 'task-resequencing',
@@ -80,57 +80,57 @@ export interface SupplierOption {
 export const ALTERNATE_SUPPLIER_CATALOG: SupplierOption[] = [
   {
     id: 'sup-kei',
-    name: 'KEI Cables — Ready-to-Ship Warehouse',
-    materialScope: 'Main building electrical cables (4.2 km)',
+    name: 'Nova Supply Co. — Express Hub',
+    materialScope: 'Core product launch components (Batch A)',
     projectIds: ['APX-201'],
     defaultDeliveryDate: '2026-12-06',
     defaultAdditionalCostInr: 140000,
-    leadNote: 'Certified stock ready for 24-hour express delivery (+₹1.4 L extra cost).',
+    leadNote: 'Certified stock ready for 24-hour express dispatch (+₹1.4 L extra cost).',
   },
   {
     id: 'sup-finolex',
-    name: 'Finolex Cables — Pune Express Depot',
-    materialScope: 'Main building electrical cables (4.2 km)',
+    name: 'Vertex Components — Regional Depot',
+    materialScope: 'Core product launch components (Batch A)',
     projectIds: ['APX-201'],
     defaultDeliveryDate: '2026-12-07',
     defaultAdditionalCostInr: 95000,
-    leadNote: 'Regional warehouse stock with 48-hour shipping after standard quality check.',
+    leadNote: 'Regional warehouse inventory with 48-hour shipping after standard quality verification.',
   },
   {
     id: 'sup-voltas',
-    name: 'Voltas Express Supply — Thane Depot',
-    materialScope: 'Building cooling units & main air ducts',
+    name: 'Kinetix Express Supply — Central Depot',
+    materialScope: 'Automated sorting units & conveyor modules',
     projectIds: ['APX-204'],
     defaultDeliveryDate: '2026-12-08',
     defaultAdditionalCostInr: 220000,
-    leadNote: 'Pre-built air-duct sections ready for immediate staged delivery.',
+    leadNote: 'Pre-configured conveyor modules ready for immediate staged delivery.',
   },
   {
     id: 'sup-ultratech',
-    name: 'UltraTech Express Concrete & Mobile Trucks',
-    materialScope: 'Weatherproof concrete delivery trucks',
+    name: 'PrimePack Systems — Mobile Support',
+    materialScope: 'High-durability packaging stock & mobile sealing unit',
     projectIds: ['APX-207', 'APX-211'],
     defaultDeliveryDate: '2026-12-09',
     defaultAdditionalCostInr: 165000,
-    leadNote: 'Dedicated concrete trucks so work continues while Mixer #02 is being repaired.',
+    leadNote: 'Dedicated standby packaging support so production continues while Packaging Line #02 is serviced.',
   },
   {
     id: 'sup-siemens',
-    name: 'Siemens India — Express Power Panels',
-    materialScope: 'Main building electrical control panels',
+    name: 'GridCore Systems — Express Panels',
+    materialScope: 'Pre-tested backup power control modules',
     projectIds: ['APX-218'],
     defaultDeliveryDate: '2026-12-08',
     defaultAdditionalCostInr: 310000,
-    leadNote: 'Pre-tested factory power panels with fast-track safety inspection.',
+    leadNote: 'Factory-tested backup power modules with fast-track compliance verification.',
   },
   {
     id: 'sup-ushamartin',
-    name: 'Usha Martin — Mumbai Steel Supply',
-    materialScope: 'Heavy-duty bridge support cables (28 tonnes)',
+    name: 'FleetLink Hardware — Direct Supply',
+    materialScope: 'Smart fleet telemetry sensors & gateway kits',
     projectIds: ['VNG-305'],
     defaultDeliveryDate: '2026-12-08',
     defaultAdditionalCostInr: 185000,
-    leadNote: 'Highway-certified steel cable coils ready to ship to the Pune overpass site.',
+    leadNote: 'Pre-calibrated tracking hardware ready for immediate shipment to the regional distribution network.',
   },
 ];
 
@@ -356,7 +356,7 @@ export const buildDefaultScenarioInputs = (
 export const INITIAL_SAVED_SCENARIOS: SimulatorScenario[] = [
   {
     id: 'SCN-101',
-    name: 'Alternate supplier (KEI ready stock)',
+    name: 'Backup supplier (Nova Supply express stock)',
     projectId: 'APX-201',
     disruptionId: 'disruption-cable-delay',
     interventionType: 'alternate-supplier',
@@ -389,11 +389,11 @@ export const INITIAL_SAVED_SCENARIOS: SimulatorScenario[] = [
     },
     status: 'Saved',
     updatedAt: 'Today, 10:12 AM',
-    notes: 'Switches the delayed cable order to KEI Cables for next-day delivery.',
+    notes: 'Switches the delayed component batch to Nova Supply Co. for next-day express delivery.',
   },
   {
     id: 'SCN-102',
-    name: 'Extra crew (+10 electricians)',
+    name: 'Additional staff (+10 assembly specialists)',
     projectId: 'APX-201',
     disruptionId: 'disruption-cable-delay',
     interventionType: 'additional-workforce',
@@ -426,11 +426,11 @@ export const INITIAL_SAVED_SCENARIOS: SimulatorScenario[] = [
     },
     status: 'Saved',
     updatedAt: 'Today, 09:48 AM',
-    notes: 'Brings in 10 extra licensed electricians to finish Floor 6 wiring faster.',
+    notes: 'Brings in 10 extra certified specialists to accelerate Line A final assembly.',
   },
   {
     id: 'SCN-103',
-    name: 'Overtime shifts (3h × 5 days)',
+    name: 'Extended shifts (3h × 5 days)',
     projectId: 'APX-201',
     disruptionId: 'disruption-cable-delay',
     interventionType: 'overtime',
@@ -463,11 +463,11 @@ export const INITIAL_SAVED_SCENARIOS: SimulatorScenario[] = [
     },
     status: 'Saved',
     updatedAt: 'Yesterday, 06:20 PM',
-    notes: 'Adds 3 evening hours per day for the current electrical team once cables arrive.',
+    notes: 'Adds 3 extended shift hours per day for the active production team once components arrive.',
   },
   {
     id: 'SCN-104',
-    name: 'Combined plan (Backup supplier + Overtime)',
+    name: 'Combined plan (Backup supplier + Extended shifts)',
     projectId: 'APX-201',
     disruptionId: 'disruption-cable-delay',
     interventionType: 'alternate-supplier',
@@ -505,7 +505,7 @@ export const INITIAL_SAVED_SCENARIOS: SimulatorScenario[] = [
     },
     status: 'Saved',
     updatedAt: 'Today, 10:35 AM',
-    notes: 'Combines fast delivery from KEI Cables with 2 hours/day of overtime to keep the handover date intact.',
+    notes: 'Combines express dispatch from Nova Supply Co. with 2 hours/day of extended shifts to protect the Q1 launch date.',
   },
 ];
 
@@ -539,15 +539,15 @@ export const validateTaskSequence = (
   } else if (messages.length === 0) {
     if (strategy === 'overlap-parallel') {
       messages.push(
-        'Order respects required steps; prep work can run at the same time in open areas.'
+        'Order respects required steps; prep work can run at the same time across open zones.'
       );
     } else if (strategy === 'fast-track-staging') {
       messages.push(
-        'Site prep and inspection paperwork can move ahead in parallel while keeping safety checks in order.'
+        'Parallel prep and compliance paperwork can move ahead early while keeping quality gates in order.'
       );
     } else {
       messages.push(
-        'Proposed task order respects every required dependency in the project schedule.'
+        'Proposed task order respects every required dependency in the operating schedule.'
       );
     }
   }
@@ -674,7 +674,7 @@ export const evaluateSimulatorScenario = (
       `Supplier switch: ${sup?.name ?? 'Backup supplier'} targeted for ${formatShortDate(deliveryDate)}.`
     );
     resourceChanges.push(
-      'Current installation team stays on normal hours with no overtime needed.'
+      'Active operations team stays on normal hours with no overtime needed.'
     );
 
     rationale = `Switching the order to ${sup?.name ?? 'the backup supplier'} for delivery on ${formatShortDate(deliveryDate)} moves the starting bottleneck from ${formatShortDate(sourceForecastDate)} to ${formatShortDate(addDaysIso(sourcePlannedDate, proposedSourceDelay))}, easing delays across all dependent tasks.`;
@@ -683,13 +683,13 @@ export const evaluateSimulatorScenario = (
       title: 'Order approval & quality check time',
       severity: 'Medium',
       detail:
-        'A backup purchase order still needs budget sign-off and a quick quality check before materials are unloaded on site.',
+        'A backup purchase order still needs budget sign-off and a quick receiving inspection before stock enters production.',
     });
     if (additionalCostInr > 150000) {
       risksAndTradeoffs.push({
         title: 'Higher price than original budget',
         severity: 'Medium',
-        detail: `Extra spend of ${formatInrAmount(additionalCostInr)} is above the standard 1% material buffer.`,
+        detail: `Extra spend of ${formatInrAmount(additionalCostInr)} is above the standard 1% supply buffer.`,
       });
     }
   } else if (scenario.interventionType === 'additional-workforce') {
@@ -706,25 +706,25 @@ export const evaluateSimulatorScenario = (
     utilisationDeltaPct = Math.min(14, Math.max(2, Math.round(additionalWorkers * 0.7)));
 
     resourceChanges.push(
-      `+${additionalWorkers} extra workers brought in on ${formatShortDate(startDate)} for ${durationDays} working days.`
+      `+${additionalWorkers} additional specialists onboarded on ${formatShortDate(startDate)} for ${durationDays} working days.`
     );
     resourceChanges.push(
       `Team workload expected to rise from ${baselineUtilPct}% to ${Math.min(100, baselineUtilPct + utilisationDeltaPct)}%.`
     );
 
-    rationale = `Bringing in ${additionalWorkers} extra workers starting ${formatShortDate(startDate)} for ${durationDays} days can trim about ${addedFloatDays} working ${addedFloatDays === 1 ? 'day' : 'days'} off installation time once materials arrive, though it cannot remove an earlier delivery delay by itself.`;
+    rationale = `Adding ${additionalWorkers} extra specialists starting ${formatShortDate(startDate)} for ${durationDays} days can trim about ${addedFloatDays} working ${addedFloatDays === 1 ? 'day' : 'days'} off execution time once supplies arrive, though it cannot remove an earlier delivery delay by itself.`;
 
     risksAndTradeoffs.push({
-      title: 'Crowded work areas & supervision',
+      title: 'Workspace congestion & supervision',
       severity: additionalWorkers >= 10 ? 'High' : 'Medium',
       detail:
-        'Adding more people in tight hallways or utility rooms requires extra safety briefings and closer supervisor coordination.',
+        'Adding more staff to active operating zones requires extra onboarding briefings and closer shift supervision.',
     });
     if (startOffset > 3) {
       risksAndTradeoffs.push({
-        title: 'Late crew start date',
+        title: 'Late team start date',
         severity: 'Medium',
-        detail: `Starting on ${formatShortDate(startDate)} leaves less time to catch up before the next required safety inspection.`,
+        detail: `Starting on ${formatShortDate(startDate)} leaves less time to catch up before the next required readiness audit.`,
       });
     }
   } else if (scenario.interventionType === 'equipment-reassignment') {
@@ -771,31 +771,31 @@ export const evaluateSimulatorScenario = (
       }
       utilisationDeltaPct = 4;
       resourceChanges.push(
-        `Move ${eqpName} to ${project.name} (${formatShortDate(newStartDate)} – ${formatShortDate(newEndDate)}).`
+        `Reassign ${eqpName} to ${project.name} (${formatShortDate(newStartDate)} – ${formatShortDate(newEndDate)}).`
       );
       resourceChanges.push('Removes the equipment bottleneck without causing another double-booking.');
-      rationale = `Moving ${eqpName} into the schedule from ${formatShortDate(newStartDate)} to ${formatShortDate(newEndDate)} clears the lifting/mixing bottleneck and recovers ${disruption.sourceRecordType === 'Resource' ? liveDelay - proposedSourceDelay : addedFloatDays} day(s) on the main timeline.`;
+      rationale = `Reassigning ${eqpName} into the schedule from ${formatShortDate(newStartDate)} to ${formatShortDate(newEndDate)} clears the equipment bottleneck and recovers ${disruption.sourceRecordType === 'Resource' ? liveDelay - proposedSourceDelay : addedFloatDays} day(s) on the main timeline.`;
     } else {
       addedFloatDays = 0;
       utilisationDeltaPct = 9;
       resourceChanges.push(
         `Warning: ${eqpName} is already booked during ${formatShortDate(newStartDate)} – ${formatShortDate(newEndDate)}.`
       );
-      rationale = `Because ${eqpName} has an existing ${hasMaintenanceClash ? 'scheduled repair' : 'booking on another project'} during those dates, moving it without picking new dates will not recover time and could delay another site.`;
+      rationale = `Because ${eqpName} has an existing ${hasMaintenanceClash ? 'scheduled service window' : 'booking on another initiative'} during those dates, moving it without picking new dates will not recover time and could delay another hub.`;
       risksAndTradeoffs.push({
         title: hasMaintenanceClash
-          ? 'Scheduled repair conflict'
-          : 'Double-booked across two projects',
+          ? 'Scheduled maintenance conflict'
+          : 'Double-booked across two initiatives',
         severity: 'High',
         detail: equipmentAvailabilityCheck.message,
       });
     }
 
     risksAndTradeoffs.push({
-      title: 'Transfer & setup time',
+      title: 'Transfer & calibration time',
       severity: 'Low',
       detail:
-        'Moving heavy equipment between sites requires a quick safety check and operator handover before lifting begins.',
+        'Moving shared equipment between hubs requires a quick calibration check and operator handover before operations resume.',
     });
   } else if (scenario.interventionType === 'overtime') {
     const { additionalHoursPerDay, numberOfDays, estimatedCostInr } = scenario.overtime;
@@ -812,22 +812,22 @@ export const evaluateSimulatorScenario = (
       `Current team works +${additionalHoursPerDay} extra hrs/day for ${numberOfDays} days (${totalExtraHours} total extra hours).`
     );
     resourceChanges.push(
-      `Team workload rises by +${utilisationDeltaPct}% (accounting for slight fatigue during late shifts).`
+      `Team workload rises by +${utilisationDeltaPct}% (accounting for slight fatigue during extended shifts).`
     );
 
-    rationale = `Approving +${additionalHoursPerDay} overtime hours per day over ${numberOfDays} working days (${totalExtraHours} extra hours) can win back up to ${effectiveDaysRecovered} working ${effectiveDaysRecovered === 1 ? 'day' : 'days'} without bringing in outside contractors.`;
+    rationale = `Approving +${additionalHoursPerDay} extended shift hours per day over ${numberOfDays} working days (${totalExtraHours} extra hours) can win back up to ${effectiveDaysRecovered} working ${effectiveDaysRecovered === 1 ? 'day' : 'days'} without bringing in external service partners.`;
 
     risksAndTradeoffs.push({
       title: 'Team fatigue & quality checks',
       severity: additionalHoursPerDay >= 4 || numberOfDays >= 6 ? 'High' : 'Medium',
       detail:
-        'Working longer than 10 hours/day increases the risk of mistakes and requires a quality supervisor to stay on site.',
+        'Working longer than 10 hours/day increases the risk of errors and requires a quality lead on duty at the facility.',
     });
     risksAndTradeoffs.push({
-      title: 'Evening noise & lighting rules',
+      title: 'Extended shift compliance rules',
       severity: 'Low',
       detail:
-        'Work past 8:00 PM requires local noise permit clearance and proper site lighting.',
+        'Operating past 8:00 PM requires extended shift compliance sign-off and overnight support coverage.',
     });
   } else {
     const { sequenceOrder, strategy } = scenario.taskResequencing;
@@ -838,15 +838,15 @@ export const evaluateSimulatorScenario = (
     if (dependencyValidation.valid) {
       addedFloatDays = strategy === 'overlap-parallel' ? 2 : 1;
       resourceChanges.push(
-        `Reordered ${sequenceOrder.length} tasks using ${strategy === 'overlap-parallel' ? 'parallel prep work' : strategy === 'fast-track-staging' ? 'early site prep' : 'safe task reordering'}.`
+        `Reordered ${sequenceOrder.length} tasks using ${strategy === 'overlap-parallel' ? 'parallel prep work' : strategy === 'fast-track-staging' ? 'early parallel prep' : 'safe task reordering'}.`
       );
-      resourceChanges.push('No extra budget, materials, or overtime cost required.');
-      rationale = `Reordering ${sequenceOrder.length} tasks while keeping required steps in sequence can save up to ${addedFloatDays} working ${addedFloatDays === 1 ? 'day' : 'days'} by finishing prep work in open areas while waiting on the bottleneck.`;
+      resourceChanges.push('No extra budget, supplies, or overtime cost required.');
+      rationale = `Reordering ${sequenceOrder.length} tasks while keeping required steps in sequence can save up to ${addedFloatDays} working ${addedFloatDays === 1 ? 'day' : 'days'} by finishing prep work in open zones while waiting on the bottleneck.`;
       risksAndTradeoffs.push({
         title: 'Closer team coordination needed',
         severity: strategy === 'overlap-parallel' ? 'Medium' : 'Low',
         detail:
-          'Running prep work alongside active installation needs tighter handoffs between teams to avoid rework.',
+          'Running prep work alongside active rollout needs tighter handoffs between teams to avoid rework.',
       });
     } else {
       addedFloatDays = 0;
@@ -854,7 +854,7 @@ export const evaluateSimulatorScenario = (
         'Cannot reorder because a required earlier step is placed after a dependent task — adjust the order.'
       );
       rationale =
-        'This task order breaks a required dependency in the project schedule; fix the order first to see potential time savings.';
+        'This task order breaks a required dependency in the operating schedule; fix the order first to see potential time savings.';
       risksAndTradeoffs.push({
         title: 'Required step out of order',
         severity: 'High',

@@ -1,15 +1,17 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import {
   ConstructionProject,
   OrganisationName,
   ProjectStatus,
+  getBudgetInputMeta,
 } from '../data/operationsData';
 import { OrdyneSelect } from './OrdyneSelect';
 
 interface NewProjectModalProps {
   open: boolean;
   defaultOrganisation: OrganisationName;
+  managers?: string[];
   onClose: () => void;
   onCreateProject: (project: {
     name: string;
@@ -24,31 +26,44 @@ interface NewProjectModalProps {
   }) => void;
 }
 
-const MANAGERS = [
-  'Vikram Deshmukh',
-  'Ananya Iyer',
-  'Rohan Kulkarni',
-  'Meera Nair',
-  'Siddharth Rao',
-  'Priya Menon',
-  'Arjun Sengupta',
+const DEFAULT_MANAGERS = [
+  'Marcus Vance',
+  'Claire Bennett',
+  'Liam Mercer',
+  'Hannah Lin',
+  'Owen Gallagher',
+  'Nadia Okafor',
+  'Julian Reid',
 ];
 
 export const NewProjectModal: React.FC<NewProjectModalProps> = ({
   open,
   defaultOrganisation,
+  managers,
   onClose,
   onCreateProject,
 }) => {
+  const managerOptions = managers && managers.length > 0 ? managers : DEFAULT_MANAGERS;
+  const budgetMeta = getBudgetInputMeta();
+
   const [name, setName] = useState('');
   const [organisation, setOrganisation] = useState<OrganisationName>(defaultOrganisation);
-  const [sector, setSector] = useState<ConstructionProject['sector']>('Commercial');
-  const [location, setLocation] = useState('Whitefield, Bengaluru');
-  const [manager, setManager] = useState(MANAGERS[0]);
-  const [budgetCr, setBudgetCr] = useState('45');
+  const [sector, setSector] = useState<ConstructionProject['sector']>('Manufacturing');
+  const [location, setLocation] = useState('North Hub');
+  const [manager, setManager] = useState(managerOptions[0]);
+  const [budgetCr, setBudgetCr] = useState(budgetMeta.defaultValue);
   const [startDate, setStartDate] = useState('15 Jan 2026');
   const [expectedCompletion, setExpectedCompletion] = useState('30 Jun 2027');
   const [status, setStatus] = useState<ProjectStatus>('On Track');
+
+  useEffect(() => {
+    if (!open) return;
+    setOrganisation(defaultOrganisation);
+    setBudgetCr(getBudgetInputMeta().defaultValue);
+    if (!managerOptions.includes(manager)) {
+      setManager(managerOptions[0]);
+    }
+  }, [open, defaultOrganisation, managerOptions.join('|')]);
 
   if (!open) return null;
 
@@ -56,13 +71,17 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
     e.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) return;
+    const rawBudget = Number(budgetCr);
+    const allocatedCr = budgetMeta.toCrores(
+      Number.isNaN(rawBudget) || rawBudget <= 0 ? Number(budgetMeta.defaultValue) : rawBudget
+    );
     onCreateProject({
       name: trimmed,
       organisation,
       sector,
-      location: location.trim() || 'Bengaluru, Karnataka',
+      location: location.trim() || 'North Hub',
       manager,
-      budgetAllocatedCr: Math.max(5, Number(budgetCr) || 40),
+      budgetAllocatedCr: allocatedCr,
       startDate: startDate.trim() || '15 Jan 2026',
       expectedCompletion: expectedCompletion.trim() || '30 Jun 2027',
       status,
@@ -88,7 +107,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
           <div>
             <h2 className="text-[16.5px] font-medium text-[#18181B]">New Project</h2>
             <p className="text-[12px] text-[#52525B]">
-              Add a construction site to your operational portfolio
+              Add an operational initiative to your enterprise portfolio
             </p>
           </div>
           <button
@@ -111,7 +130,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Koramangala Business Tower — Block C"
+              placeholder="e.g. Regional Distribution Hub — Phase 2"
               autoFocus
               className="w-full rounded-lg border border-[#E4E4E7] px-3 py-2 text-[#18181B] placeholder:text-[#A1A1AA] focus:border-[#0F766E] focus:outline-none"
             />
@@ -129,12 +148,12 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
                 onChange={(val) => setOrganisation(val as OrganisationName)}
                 options={[
                   {
-                    value: 'ApexBuild Constructions',
-                    label: 'ApexBuild Constructions',
+                    value: 'Stratos Operations',
+                    label: 'Stratos Operations',
                   },
                   {
-                    value: 'Vanguard Infra India',
-                    label: 'Vanguard Infra India',
+                    value: 'Crestline Global',
+                    label: 'Crestline Global',
                   },
                 ]}
               />
@@ -152,10 +171,10 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
                   setSector(val as ConstructionProject['sector'])
                 }
                 options={[
-                  { value: 'Residential', label: 'Residential' },
-                  { value: 'Commercial', label: 'Commercial' },
-                  { value: 'Infrastructure', label: 'Infrastructure' },
-                  { value: 'MEP & Utilities', label: 'Utilities & Systems' },
+                  { value: 'Manufacturing', label: 'Manufacturing' },
+                  { value: 'Supply Chain', label: 'Supply Chain' },
+                  { value: 'Retail & Distribution', label: 'Retail & Distribution' },
+                  { value: 'Energy & Operations', label: 'Energy & Operations' },
                 ]}
               />
             </div>
@@ -171,7 +190,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
                 fullWidth
                 value={manager}
                 onChange={(val) => setManager(val)}
-                options={MANAGERS.map((m) => ({ value: m, label: m }))}
+                options={managerOptions.map((m) => ({ value: m, label: m }))}
               />
             </div>
 
@@ -191,12 +210,12 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
             <div>
               <label className="block text-[12px] font-medium text-[#3F3F46] mb-1">
-                Budget (₹ Cr)
+                Budget ({budgetMeta.unitLabel})
               </label>
               <input
                 type="number"
-                min="5"
-                step="0.5"
+                min={budgetMeta.min}
+                step={budgetMeta.step}
                 value={budgetCr}
                 onChange={(e) => setBudgetCr(e.target.value)}
                 className="w-full rounded-lg border border-[#E4E4E7] px-3 py-2 text-[#18181B] tabular-nums focus:border-[#0F766E] focus:outline-none"

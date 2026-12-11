@@ -1,14 +1,14 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Plus,
   Search,
   RotateCcw,
   AlertTriangle,
   Wrench,
-  HardHat,
+  Briefcase,
   Users,
   ArrowRight,
-  Waves,
+  Cpu,
 } from 'lucide-react';
 import {
   ComputedResourceAvailability,
@@ -48,6 +48,8 @@ interface ResourcesViewProps {
     override: ResourceAvailabilityOverride
   ) => void;
   onInspectRipple: (taskId: string) => void;
+  focusedResourceRequest?: { id: string; nonce: number } | null;
+  onConsumeFocusedResource?: () => void;
 }
 
 type RegisterStatusFilter = 'All' | 'Conflict' | 'Underutilised' | 'Healthy';
@@ -76,6 +78,8 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
   onRemoveAssignment,
   onUpdateAvailability,
   onInspectRipple,
+  focusedResourceRequest,
+  onConsumeFocusedResource,
 }) => {
   const [activeRegisterTab, setActiveRegisterTab] = useState<ResourceKind>('People');
   const [searchQuery, setSearchQuery] = useState('');
@@ -107,6 +111,21 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
     () => getAllEnrichedResources(resources, projects, selectedOrganisation),
     [resources, projects, selectedOrganisation]
   );
+
+  useEffect(() => {
+    if (!focusedResourceRequest) return;
+    const match = enrichedResources.find((r) => r.id === focusedResourceRequest.id);
+    if (match) {
+      setActiveRegisterTab(match.kind);
+      setSearchQuery('');
+      setProjectFilter('All');
+      setSubCategoryFilter('All');
+      setAvailabilityFilter('All');
+      setStatusFilter('All');
+      setSelectedResourceId(match.id);
+    }
+    onConsumeFocusedResource?.();
+  }, [focusedResourceRequest, enrichedResources]);
 
   const summary = useMemo(
     () => computeResourceSummary(enrichedResources),
@@ -286,9 +305,9 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
     },
     {
       key: 'Contractors',
-      label: 'Contractors',
+      label: 'Service Partners',
       count: enrichedResources.filter((r) => r.kind === 'Contractors').length,
-      icon: HardHat,
+      icon: Briefcase,
     },
   ];
 
@@ -508,7 +527,7 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
                       onClick={() => onInspectRipple(alert.linkedTaskId!)}
                       className="inline-flex items-center gap-1 text-[#52525B] hover:text-[#0F766E] cursor-pointer"
                     >
-                      <Waves className="h-3 w-3 text-[#0F766E]" />
+                      <Cpu className="h-3 w-3 text-[#0F766E]" />
                       <span>Ripple</span>
                     </button>
                   )}
@@ -762,7 +781,7 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
                             ) : res.kind === 'Equipment' ? (
                               <Wrench className="h-3.5 w-3.5" />
                             ) : (
-                              <HardHat className="h-3.5 w-3.5" />
+                              <Briefcase className="h-3.5 w-3.5" />
                             )}
                           </span>
                           <div className="min-w-0">
@@ -772,7 +791,7 @@ export const ResourcesView: React.FC<ResourcesViewProps> = ({
                             <span className="font-mono-num text-[11px] text-[#71717A]">
                               {res.code}
                               {res.kind === 'People' && res.crewSize
-                                ? ` · ${res.crewSize} crew`
+                                ? ` · ${res.crewSize} staff`
                                 : res.kind === 'Equipment' && res.unitCount
                                 ? ` · ${res.unitCount} units`
                                 : ''}
