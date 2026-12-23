@@ -135,7 +135,7 @@ export const ORGANISATIONS: OrganisationName[] = [
 ];
 
 export const SITE_TEAM_DIRECTORY: string[] = [
-  'Atlas Calder',
+  'Zeus Calder',
   'Marcus Vance',
   'Claire Bennett',
   'Liam Mercer',
@@ -188,8 +188,8 @@ const buildSeededTasks = (
           'Confirm supplier quality check, shipping papers, and deliver the core component batch to the North Hub intake dock.',
         group: 'Blocked',
         priority: 'High',
-        assignee: 'Atlas Calder',
-        assigneeInitials: 'AC',
+        assignee: 'Zeus Calder',
+        assigneeInitials: 'ZC',
         startDate: '2026-11-26',
         dueDate: '2026-12-05',
         dueLabel: 'Overdue 3d',
@@ -201,7 +201,7 @@ const buildSeededTasks = (
           {
             id: 'APX-201-t1-a1',
             timestamp: 'Today, 09:30 AM',
-            actor: 'Atlas Calder',
+            actor: 'Zeus Calder',
             message: 'Marked Blocked — Material delay (key component shipment delayed by 3 days)',
           },
           {
@@ -341,8 +341,8 @@ const buildSeededTasks = (
           'Install main sorting units and routing conveyors across Zone B inbound and outbound lanes.',
         group: 'In Progress',
         priority: 'High',
-        assignee: 'Atlas Calder',
-        assigneeInitials: 'AC',
+        assignee: 'Zeus Calder',
+        assigneeInitials: 'ZC',
         startDate: '2026-12-01',
         dueDate: '2026-12-07',
         dueLabel: 'Overdue 1d',
@@ -353,7 +353,7 @@ const buildSeededTasks = (
           {
             id: 'APX-204-t2-a1',
             timestamp: 'Yesterday, 06:05 PM',
-            actor: 'Atlas Calder',
+            actor: 'Zeus Calder',
             message: 'Floor tracks are mounted; sorting units waiting on purchase order approval',
           },
         ],
@@ -472,8 +472,8 @@ const buildSeededTasks = (
           'Run end-to-end automated fulfillment load tests with backup power and monitoring active.',
         group: 'To Do',
         priority: 'High',
-        assignee: 'Atlas Calder',
-        assigneeInitials: 'AC',
+        assignee: 'Zeus Calder',
+        assigneeInitials: 'ZC',
         startDate: '2026-12-10',
         dueDate: '2026-12-13',
         dueLabel: 'Due in 5d',
@@ -484,7 +484,7 @@ const buildSeededTasks = (
           {
             id: 'APX-211-t3-a1',
             timestamp: '06 Dec, 01:15 PM',
-            actor: 'Atlas Calder',
+            actor: 'Zeus Calder',
             message: 'Test batch reserved, waiting on Zone 3 module calibration',
           },
         ],
@@ -583,8 +583,8 @@ const buildSeededTasks = (
       description: `Run standard performance, reliability, and quality assurance checks across active zones on ${name}.`,
       group: isCompleted ? 'Done' : 'In Progress',
       priority: 'High',
-      assignee: assignT2ToCurrentUser ? 'Atlas Calder' : 'Lucas Carter',
-      assigneeInitials: assignT2ToCurrentUser ? 'AC' : 'LC',
+      assignee: assignT2ToCurrentUser ? 'Zeus Calder' : 'Lucas Carter',
+      assigneeInitials: assignT2ToCurrentUser ? 'ZC' : 'LC',
       startDate: '2026-12-03',
       dueDate: t2Due,
       dueLabel: isCompleted ? 'Completed' : 'Due in 2d',
@@ -595,7 +595,7 @@ const buildSeededTasks = (
         {
           id: `${id}-t2-a1`,
           timestamp: 'Today, 10:05 AM',
-          actor: assignT2ToCurrentUser ? 'Atlas Calder' : 'Lucas Carter',
+          actor: assignT2ToCurrentUser ? 'Zeus Calder' : 'Lucas Carter',
           message: 'Audit checkpoints prepared across active zones; quality review scheduled',
         },
       ],
@@ -1356,6 +1356,12 @@ export const getActiveDisplayCurrency = (): DisplayCurrencyCode =>
 export const getActiveCurrencySymbol = (): string =>
   CURRENCY_CONFIG[activeDisplayCurrency].symbol.trim();
 
+export const convertInrToDisplayAmount = (amountInr: number): number =>
+  Math.round(amountInr * CURRENCY_CONFIG[activeDisplayCurrency].perInr);
+
+export const convertDisplayAmountToInr = (displayAmount: number): number =>
+  Math.round(displayAmount / CURRENCY_CONFIG[activeDisplayCurrency].perInr);
+
 export const formatInrAmount = (amountInr?: number): string => {
   if (amountInr === undefined || amountInr === null || Number.isNaN(amountInr)) {
     return '—';
@@ -1522,7 +1528,7 @@ export const INITIAL_OPERATIONAL_APPROVALS: OperationalApproval[] = [
       {
         id: 's2',
         role: 'Operations Director',
-        approver: 'Atlas Calder',
+        approver: 'Zeus Calder',
         status: 'Pending',
         note: 'Waiting for final purchase sign-off.',
       },
@@ -1619,7 +1625,7 @@ export const INITIAL_OPERATIONAL_APPROVALS: OperationalApproval[] = [
       {
         id: 's2',
         role: 'Operations Director',
-        approver: 'Atlas Calder',
+        approver: 'Zeus Calder',
         status: 'Pending',
         note: 'High-value capital orders require executive sign-off.',
       },
@@ -1708,7 +1714,7 @@ export const INITIAL_OPERATIONAL_APPROVALS: OperationalApproval[] = [
       {
         id: 's2',
         role: 'Operations Director',
-        approver: 'Atlas Calder',
+        approver: 'Zeus Calder',
         status: 'Pending',
       },
     ],
@@ -1798,7 +1804,7 @@ export const INITIAL_OPERATIONAL_APPROVALS: OperationalApproval[] = [
       {
         id: 's3',
         role: 'Operations Director',
-        approver: 'Atlas Calder',
+        approver: 'Zeus Calder',
         status: 'Pending',
       },
     ],
@@ -1879,7 +1885,7 @@ export const INITIAL_OPERATIONAL_APPROVALS: OperationalApproval[] = [
       {
         id: 's2',
         role: 'Quality & Compliance Approver',
-        approver: 'Atlas Calder',
+        approver: 'Zeus Calder',
         status: 'Pending',
       },
     ],
@@ -1960,7 +1966,7 @@ export const INITIAL_OPERATIONAL_APPROVALS: OperationalApproval[] = [
       {
         id: 's2',
         role: 'Operations Director',
-        approver: 'Atlas Calder',
+        approver: 'Zeus Calder',
         status: 'Changes Requested',
         timestamp: '06 Dec, 01:45 PM',
         note: 'Please separate hardware purchase costs from managed support fees and attach vendor quotes.',
@@ -1970,7 +1976,7 @@ export const INITIAL_OPERATIONAL_APPROVALS: OperationalApproval[] = [
       {
         id: 'h1',
         timestamp: '06 Dec, 01:45 PM',
-        actor: 'Atlas Calder',
+        actor: 'Zeus Calder',
         action: 'Requested changes on extra budget estimate',
         note: 'Please separate hardware purchase costs from managed support fees and attach vendor quotes.',
       },
@@ -2043,7 +2049,7 @@ export const INITIAL_OPERATIONAL_APPROVALS: OperationalApproval[] = [
       {
         id: 's2',
         role: 'Operations Director',
-        approver: 'Atlas Calder',
+        approver: 'Zeus Calder',
         status: 'Approved',
         timestamp: '03 Dec, 11:05 AM',
         note: 'Cleared for Wave 2 store merchandising and staff onboarding.',
@@ -2053,7 +2059,7 @@ export const INITIAL_OPERATIONAL_APPROVALS: OperationalApproval[] = [
       {
         id: 'h1',
         timestamp: '03 Dec, 11:05 AM',
-        actor: 'Atlas Calder',
+        actor: 'Zeus Calder',
         action: 'Approved retail readiness report',
         note: 'Cleared for Wave 2 store merchandising and staff onboarding.',
       },
@@ -2129,7 +2135,7 @@ export const INITIAL_OPERATIONAL_APPROVALS: OperationalApproval[] = [
       {
         id: 's2',
         role: 'Operations Director',
-        approver: 'Atlas Calder',
+        approver: 'Zeus Calder',
         status: 'Approved',
         timestamp: '04 Dec, 10:15 AM',
         note: 'Approved within planned Phase 3 equipment budget. Proceed with supplier.',
@@ -2145,7 +2151,7 @@ export const INITIAL_OPERATIONAL_APPROVALS: OperationalApproval[] = [
       {
         id: 'h2',
         timestamp: '04 Dec, 10:15 AM',
-        actor: 'Atlas Calder',
+        actor: 'Zeus Calder',
         action: 'Approved component restock purchase request',
       },
     ],
@@ -2210,7 +2216,7 @@ export const INITIAL_OPERATIONAL_APPROVALS: OperationalApproval[] = [
       {
         id: 's2',
         role: 'Operations Director',
-        approver: 'Atlas Calder',
+        approver: 'Zeus Calder',
         status: 'Approved',
         timestamp: '02 Dec, 03:20 PM',
       },
@@ -2225,7 +2231,7 @@ export const INITIAL_OPERATIONAL_APPROVALS: OperationalApproval[] = [
       {
         id: 'h2',
         timestamp: '02 Dec, 03:20 PM',
-        actor: 'Atlas Calder',
+        actor: 'Zeus Calder',
         action: 'Approved equipment lease request',
       },
     ],
@@ -2277,7 +2283,7 @@ export const INITIAL_OPERATIONAL_APPROVALS: OperationalApproval[] = [
       {
         id: 's2',
         role: 'Operations Director',
-        approver: 'Atlas Calder',
+        approver: 'Zeus Calder',
         status: 'Rejected',
         timestamp: '01 Dec, 12:30 PM',
         note: '6-week import wait threatens Q1 launch. Keep the approved regional display suite.',
@@ -2287,7 +2293,7 @@ export const INITIAL_OPERATIONAL_APPROVALS: OperationalApproval[] = [
       {
         id: 'h1',
         timestamp: '01 Dec, 12:30 PM',
-        actor: 'Atlas Calder',
+        actor: 'Zeus Calder',
         action: 'Rejected budget upgrade',
         note: '6-week import wait threatens Q1 launch. Keep the approved regional display suite.',
       },
@@ -2363,7 +2369,7 @@ export const INITIAL_OPERATIONAL_APPROVALS: OperationalApproval[] = [
       {
         id: 's2',
         role: 'Operations Director',
-        approver: 'Atlas Calder',
+        approver: 'Zeus Calder',
         status: 'Pending',
       },
     ],
@@ -2428,7 +2434,7 @@ export const INITIAL_OPERATIONAL_APPROVALS: OperationalApproval[] = [
       {
         id: 's2',
         role: 'Quality Director',
-        approver: 'Atlas Calder',
+        approver: 'Zeus Calder',
         status: 'Approved',
         timestamp: '05 Dec, 10:40 AM',
       },
@@ -2437,7 +2443,7 @@ export const INITIAL_OPERATIONAL_APPROVALS: OperationalApproval[] = [
       {
         id: 'h1',
         timestamp: '05 Dec, 10:40 AM',
-        actor: 'Atlas Calder',
+        actor: 'Zeus Calder',
         action: 'Approved Bay 4 storage & scanner readiness certification',
       },
     ],
@@ -3226,7 +3232,11 @@ export interface SecurityDemoSettings {
   auditRetentionPeriod: '90 days' | '1 year' | '3 years';
 }
 
-export type UiThemeMode = 'ordyne-silk' | 'neutral-surface' | 'crisp-pearl';
+export type UiThemeMode =
+  | 'ordyne-silk'
+  | 'neutral-surface'
+  | 'crisp-pearl'
+  | 'ordyne-dark';
 export type DateFormatOption =
   | 'DD MMM YYYY'
   | 'DD/MM/YYYY'
@@ -3285,8 +3295,8 @@ export const DEFAULT_ORDYNE_SETTINGS: OrdyneSettingsState = {
   users: [
     {
       id: 'USR-01',
-      name: 'Atlas Calder',
-      email: 'atlas.c@stratosops.com',
+      name: 'Zeus Calder',
+      email: 'zeus.c@stratosops.com',
       role: 'Operations Director',
       status: 'Active',
       lastActive: 'Active now',
@@ -3419,7 +3429,7 @@ export const DEFAULT_ORDYNE_SETTINGS: OrdyneSettingsState = {
   },
 };
 
-export const ORDYNE_SETTINGS_STORAGE_KEY = 'ordyne_enterprise_settings_v4';
+export const ORDYNE_SETTINGS_STORAGE_KEY = 'ordyne_enterprise_settings_v5';
 
 export const loadPersistedOrdyneSettings = (): OrdyneSettingsState => {
   if (typeof window === 'undefined') {

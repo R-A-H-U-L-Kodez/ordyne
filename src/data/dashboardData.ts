@@ -371,7 +371,7 @@ export const TRANSLATIONS: Record<
 > = {
   English: {
     dashboard: 'Dashboard',
-    welcome: 'Welcome Back, Atlas',
+    welcome: 'Welcome Back, Zeus',
     subtitle: 'Your AI control room - monitoring agents, costs, and compliance',
     newAgent: 'New Agent',
     connectData: 'Connect Data',

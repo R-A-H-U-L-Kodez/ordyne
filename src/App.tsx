@@ -1,27 +1,32 @@
-import { useEffect, useMemo, useState } from 'react';
-import { SilkBackground } from './components/SilkBackground';
-import { TopNav, NavSectionId } from './components/TopNav';
-import { GettingStartedCard, LiveAttentionItem } from './components/GettingStartedCard';
-import { CompliancePulseCard } from './components/CompliancePulseCard';
-import { KpiMetricCards } from './components/KpiMetricCards';
-import { CostForecastCard } from './components/CostForecastCard';
-import { LiveRunsStreamCard } from './components/LiveRunsStreamCard';
-import { ActionModals, ActiveModalType, GlobalSearchTarget } from './components/ActionModals';
-import { OperationsView } from './components/OperationsView';
-import { TasksView } from './components/TasksView';
-import { ApprovalsView } from './components/ApprovalsView';
-import { CreateApprovalInput } from './components/CreateApprovalModal';
-import { ResourcesView } from './components/ResourcesView';
-import { AssignResourceInput } from './components/AssignResourceModal';
-import { RippleFocusView } from './components/RippleFocusView';
-import { SimulatorView } from './components/SimulatorView';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { SilkBackground } from './components/layout/SilkBackground';
+import { TopNav, NavSectionId } from './components/layout/TopNav';
+import {
+  NotificationsCenter,
+  WorkspaceAlert,
+} from './components/layout/NotificationsCenter';
+import { ToastItem, ToastNotification, ToastTone } from './components/ui';
+import { GettingStartedCard, LiveAttentionItem } from './features/overview/GettingStartedCard';
+import { CompliancePulseCard } from './features/overview/CompliancePulseCard';
+import { KpiMetricCards } from './features/overview/KpiMetricCards';
+import { CostForecastCard } from './features/overview/CostForecastCard';
+import { LiveRunsStreamCard } from './features/overview/LiveRunsStreamCard';
+import { ActionModals, ActiveModalType, GlobalSearchTarget } from './components/layout/ActionModals';
+import { OperationsView } from './features/operations/OperationsView';
+import { TasksView } from './features/tasks/TasksView';
+import { ApprovalsView } from './features/approvals/ApprovalsView';
+import { CreateApprovalInput } from './features/approvals/CreateApprovalModal';
+import { ResourcesView } from './features/resources/ResourcesView';
+import { AssignResourceInput } from './features/resources/AssignResourceModal';
+import { RippleFocusView } from './features/ripple/RippleFocusView';
+import { ForesightView } from './features/foresight/ForesightView';
 import {
   IntelligencePromptRequest,
   IntelligenceView,
-} from './components/IntelligenceView';
-import { OverviewAskOrdyne } from './components/OverviewAskOrdyne';
-import { SettingsView } from './components/SettingsView';
-import { IntelligenceNavigationAction } from './data/intelligenceEngine';
+} from './features/intelligence/IntelligenceView';
+import { OverviewAskOrdyne } from './features/overview/OverviewAskOrdyne';
+import { SettingsView } from './features/settings/SettingsView';
+import { IntelligenceNavigationAction } from './engines/intelligenceEngine';
 import {
   INITIAL_APPROVALS,
   INITIAL_CHECKLIST,
@@ -46,6 +51,7 @@ import {
   ResourceAllocation,
   ResourceAvailabilityOverride,
   SITE_TEAM_DIRECTORY,
+  UiThemeMode,
   formatInrAmount,
   getInitials,
   loadPersistedOrdyneSettings,
@@ -67,15 +73,15 @@ import {
   isTaskOverdue,
   recalculateProjectFromTasks,
   setActiveDisplayPreferences,
-} from './data/operationsEngine';
+} from './engines/operationsEngine';
 import {
   INITIAL_SAVED_SCENARIOS,
   INTERVENTION_OPTIONS,
   ScenarioEvaluationResult,
   SimulatorScenario,
   mapInterventionToApprovalCategory,
-} from './data/simulatorEngine';
-import { getRippleDisruptionEvents } from './data/rippleEngine';
+} from './engines/foresightEngine';
+import { getRippleDisruptionEvents } from './engines/rippleEngine';
 
 const DEMO_AGENT_POOL = [
   { name: 'Claims-Checker', latency: '2.1s', latencyMs: 2100, tokens: '16.2K', cost: '$0.38', model: 'ordyne-reasoner-v3' },
@@ -84,7 +90,14 @@ const DEMO_AGENT_POOL = [
   { name: 'Swift-Analyzer', latency: '1.3s', latencyMs: 1300, tokens: '11.4K', cost: '$0.24', model: 'ordyne-flash-2' },
 ];
 
-const WORKSPACE_STATE_STORAGE_KEY = 'ordyne_workspace_state_v1';
+const WORKSPACE_STATE_STORAGE_KEY = 'ordyne_workspace_state_v2';
+
+const getTimeBasedGreeting = (now: Date = new Date()): string => {
+  const hour = now.getHours();
+  if (hour >= 5 && hour < 12) return 'Good morning';
+  if (hour >= 12 && hour < 17) return 'Good afternoon';
+  return 'Good evening';
+};
 
 interface PersistedWorkspaceState {
   projects?: ConstructionProject[];
@@ -123,7 +136,7 @@ export default function App() {
   const [selectedRun, setSelectedRun] = useState<LiveRun | null>(null);
   const [isDemoRunning] = useState(false);
   const [demoTick, setDemoTick] = useState(0);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastItem | null>(null);
   const [projects, setProjects] = useState<ConstructionProject[]>(() =>
     Array.isArray(initialWorkspace.projects) && initialWorkspace.projects.length > 0
       ? initialWorkspace.projects
@@ -209,9 +222,53 @@ export default function App() {
   }, [ordyneSettings.users]);
 
   const primaryFirstName = useMemo(
-    () => primaryUserName.split(/\s+/)[0] || 'Atlas',
+    () => primaryUserName.split(/\s+/)[0] || 'Zeus',
     [primaryUserName]
   );
+
+  const [timeGreeting, setTimeGreeting] = useState<string>(() =>
+    getTimeBasedGreeting()
+  );
+
+  useEffect(() => {
+    const syncGreeting = () => setTimeGreeting(getTimeBasedGreeting());
+    syncGreeting();
+    const timer = window.setInterval(syncGreeting, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const isDarkTheme = ordyneSettings.preferences.theme === 'ordyne-dark';
+  const lastLightThemeRef = useRef<Exclude<UiThemeMode, 'ordyne-dark'>>(
+    ordyneSettings.preferences.theme === 'ordyne-dark'
+      ? 'ordyne-silk'
+      : ordyneSettings.preferences.theme
+  );
+
+  useEffect(() => {
+    if (ordyneSettings.preferences.theme !== 'ordyne-dark') {
+      lastLightThemeRef.current = ordyneSettings.preferences.theme;
+    }
+    const root = document.documentElement;
+    root.classList.toggle('dark', isDarkTheme);
+    root.style.colorScheme = isDarkTheme ? 'dark' : 'light';
+  }, [isDarkTheme, ordyneSettings.preferences.theme]);
+
+  const handleToggleDarkTheme = () => {
+    const nextTheme: UiThemeMode = isDarkTheme
+      ? lastLightThemeRef.current
+      : 'ordyne-dark';
+    setOrdyneSettings((prev) => {
+      const updated: OrdyneSettingsState = {
+        ...prev,
+        preferences: {
+          ...prev.preferences,
+          theme: nextTheme,
+        },
+      };
+      persistOrdyneSettings(updated);
+      return updated;
+    });
+  };
 
   const syncedTeamDirectory = useMemo(() => {
     const settingsActiveNames = ordyneSettings.users
@@ -374,16 +431,26 @@ export default function App() {
     scopedDisruptions,
   ]);
 
-  // Ephemeral toast feedback
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
+  // Rich ephemeral toast feedback with optional Undo action & tone
+  const showToast = (
+    message: string,
+    options?: { tone?: ToastTone; undoLabel?: string; onUndo?: () => void }
+  ) => {
+    setToast({
+      id: Date.now() + Math.random(),
+      message,
+      tone: options?.tone ?? 'success',
+      undoLabel: options?.undoLabel,
+      onUndo: options?.onUndo,
+    });
   };
 
+  // Smoothly reset viewport scroll position when switching primary workspace sections
   useEffect(() => {
-    if (!toastMessage) return;
-    const timer = window.setTimeout(() => setToastMessage(null), 2600);
-    return () => window.clearTimeout(timer);
-  }, [toastMessage]);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [activeSection]);
 
   // Global Cmd/Ctrl + K shortcut for Ordyne Command Search
   useEffect(() => {
@@ -612,7 +679,11 @@ export default function App() {
     status: ProjectStatus;
   }) => {
     const prefix = input.organisation === 'Stratos Operations' ? 'APX' : 'VNG';
-    const nextNum = 240 + projects.length;
+    const maxExistingNum = projects.reduce((max, proj) => {
+      const m = proj.id.match(new RegExp(`^${prefix}-(\\d+)$`));
+      return m ? Math.max(max, Number(m[1])) : max;
+    }, prefix === 'APX' ? 239 : 309);
+    const nextNum = maxExistingNum + 1;
     const id = `${prefix}-${nextNum}`;
     const initials = input.manager
       .split(' ')
@@ -771,7 +842,7 @@ export default function App() {
               {
                 id: `${task.id}-log-${Date.now()}`,
                 timestamp: 'Just now',
-                actor: CURRENT_USER_NAME,
+                actor: primaryUserName,
                 message:
                   nextGroup === 'Done'
                     ? 'Marked task Completed'
@@ -822,7 +893,7 @@ export default function App() {
             {
               id: `${project.id}-tlog-${Date.now()}`,
               timestamp: 'Just now',
-              actor: CURRENT_USER_NAME,
+              actor: primaryUserName,
               message: `Created task and assigned to ${assignee}`,
             },
           ],
@@ -883,7 +954,7 @@ export default function App() {
             {
               id: `${project.id}-log-${Date.now()}`,
               timestamp: 'Just now',
-              actor: CURRENT_USER_NAME,
+              actor: primaryUserName,
               message: `Created task assigned to ${input.assignee}`,
             },
           ],
@@ -897,7 +968,7 @@ export default function App() {
             {
               id: `${project.id}-ac-${Date.now()}`,
               timestamp: 'Just now',
-              actor: CURRENT_USER_NAME,
+              actor: primaryUserName,
               action: 'Created operational task',
               target: input.title,
               status: 'Ongoing',
@@ -917,6 +988,8 @@ export default function App() {
     updates: Partial<ProjectTask>,
     activityNote?: string
   ) => {
+    const prevProjectSnapshot = projects.find((p) => p.id === projectId);
+
     setProjects((prev) =>
       prev.map((project) => {
         if (project.id !== projectId) return project;
@@ -948,7 +1021,7 @@ export default function App() {
                   {
                     id: `${task.id}-log-${Date.now()}`,
                     timestamp: 'Just now',
-                    actor: CURRENT_USER_NAME,
+                    actor: primaryUserName,
                     message: activityNote,
                   },
                   ...task.activityLog,
@@ -964,7 +1037,7 @@ export default function App() {
               {
                 id: `${project.id}-ac-${Date.now()}`,
                 timestamp: 'Just now',
-                actor: CURRENT_USER_NAME,
+                actor: primaryUserName,
                 action: activityNote,
                 target: touchedTitle,
                 status:
@@ -988,12 +1061,26 @@ export default function App() {
     );
 
     if (activityNote) {
-      showToast(activityNote);
+      showToast(activityNote, {
+        tone: updates.group === 'Blocked' ? 'warning' : 'success',
+        onUndo: prevProjectSnapshot
+          ? () => {
+              setProjects((prev) =>
+                prev.map((p) => (p.id === projectId ? prevProjectSnapshot : p))
+              );
+              showToast('Task change reverted', { tone: 'info' });
+            }
+          : undefined,
+      });
     }
   };
 
   const handleCreateOperationalApproval = (input: CreateApprovalInput) => {
-    const nextNumber = 401 + operationalApprovals.length;
+    const maxApprovalNum = operationalApprovals.reduce((max, item) => {
+      const m = item.code.match(/^APR-(\d+)$/);
+      return m ? Math.max(max, Number(m[1])) : max;
+    }, 400);
+    const nextNumber = maxApprovalNum + 1;
     const code = `APR-${nextNumber}`;
     const targetProject = projects.find((p) => p.id === input.projectId);
     const linkedTask = targetProject?.tasks.find((task) => task.id === input.linkedTaskId);
@@ -1061,7 +1148,7 @@ export default function App() {
         {
           id: `${code}-s2`,
           role: 'Operations Director',
-          approver: CURRENT_USER_NAME,
+          approver: primaryUserName,
           status: 'Pending',
           note: 'Awaiting review decision.',
         },
@@ -1112,9 +1199,12 @@ export default function App() {
     const targetApproval = operationalApprovals.find((a) => a.id === approvalId);
     if (!targetApproval) return;
 
+    const prevApprovalsSnapshot = operationalApprovals;
+    const prevProjectsSnapshot = projects;
+
     const nextApprovals = operationalApprovals.map((record) =>
       record.id === approvalId
-        ? applyApprovalDecisionToRecord(record, decision, comment, CURRENT_USER_NAME)
+        ? applyApprovalDecisionToRecord(record, decision, comment, primaryUserName)
         : record
     );
     setOperationalApprovals(nextApprovals);
@@ -1126,7 +1216,7 @@ export default function App() {
           targetApproval,
           decision,
           comment,
-          CURRENT_USER_NAME
+          primaryUserName
         )
       )
     );
@@ -1145,16 +1235,29 @@ export default function App() {
       )
     );
 
+    const undoDecision = () => {
+      setOperationalApprovals(prevApprovalsSnapshot);
+      setProjects(prevProjectsSnapshot);
+      showToast(`Reverted decision on ${targetApproval.code}`, { tone: 'info' });
+    };
+
     if (decision === 'Approved') {
       showToast(
         targetApproval.category === 'Purchase Requests'
           ? `${targetApproval.code} approved · Awaiting supplier confirmation`
-          : `${targetApproval.code} approved · Operational intelligence updated`
+          : `${targetApproval.code} approved · Operational intelligence updated`,
+        { tone: 'success', onUndo: undoDecision }
       );
     } else if (decision === 'Rejected') {
-      showToast(`${targetApproval.code} rejected · Linked tasks updated`);
+      showToast(`${targetApproval.code} rejected · Linked tasks updated`, {
+        tone: 'warning',
+        onUndo: undoDecision,
+      });
     } else {
-      showToast(`Changes requested on ${targetApproval.code}`);
+      showToast(`Changes requested on ${targetApproval.code}`, {
+        tone: 'info',
+        onUndo: undoDecision,
+      });
     }
   };
 
@@ -1222,7 +1325,7 @@ export default function App() {
             {
               id: `${project.id}-res-${Date.now()}`,
               timestamp: 'Just now',
-              actor: CURRENT_USER_NAME,
+              actor: primaryUserName,
               action: `Assigned ${targetResource.name} (${input.allocationPct}%)`,
               target: input.roleOrScope,
               status: 'Ongoing',
@@ -1270,7 +1373,7 @@ export default function App() {
               {
                 id: `${project.id}-resupd-${Date.now()}`,
                 timestamp: 'Just now',
-                actor: CURRENT_USER_NAME,
+                actor: primaryUserName,
                 action: `Updated allocation schedule for ${targetResource.name}`,
                 target: updates.roleOrScope ?? project.name,
                 status: 'Ongoing',
@@ -1290,6 +1393,9 @@ export default function App() {
     const targetResource = resources.find((r) => r.id === resourceId);
     const removedAsg = targetResource?.assignments.find((a) => a.id === assignmentId);
     if (!targetResource) return;
+
+    const prevResourcesSnapshot = resources;
+    const prevProjectsSnapshot = projects;
 
     const nextResources = resources.map((res) =>
       res.id === resourceId
@@ -1312,7 +1418,7 @@ export default function App() {
               {
                 id: `${project.id}-resrm-${Date.now()}`,
                 timestamp: 'Just now',
-                actor: CURRENT_USER_NAME,
+                actor: primaryUserName,
                 action: `Released ${targetResource.name} from assignment`,
                 target: removedAsg.roleOrScope,
                 status: 'Completed',
@@ -1325,7 +1431,15 @@ export default function App() {
       );
     }
 
-    showToast(`Removed assignment from ${targetResource.name}`);
+    showToast(`Removed assignment from ${targetResource.name}`, {
+      tone: 'warning',
+      onUndo: () => {
+        setResources(prevResourcesSnapshot);
+        setProjects(prevProjectsSnapshot);
+        syncResourceConflictChecklist(prevResourcesSnapshot);
+        showToast(`Restored schedule for ${targetResource.name}`, { tone: 'info' });
+      },
+    });
   };
 
   const handleUpdateResourceAvailability = (
@@ -1413,9 +1527,13 @@ export default function App() {
       ? operationalApprovals.find((a) => a.id === existingId)
       : undefined;
 
+    const maxApprovalNum = operationalApprovals.reduce((max, item) => {
+      const m = item.code.match(/^APR-(\d+)$/);
+      return m ? Math.max(max, Number(m[1])) : max;
+    }, 400);
     const code = existingApproval
       ? existingApproval.code
-      : `APR-${401 + operationalApprovals.length}`;
+      : `APR-${maxApprovalNum + 1}`;
 
     const approvalRecord: OperationalApproval = {
       id: code,
@@ -1423,7 +1541,7 @@ export default function App() {
       title: `[Foresight] ${scenario.name} — ${interventionLabel}`,
       category,
       projectId: evaluation.project.id,
-      requestedBy: CURRENT_USER_NAME,
+      requestedBy: primaryUserName,
       amountInr:
         evaluation.proposed.additionalCostInr > 0
           ? evaluation.proposed.additionalCostInr
@@ -1484,7 +1602,7 @@ export default function App() {
         {
           id: `${code}-s1`,
           role: 'Scenario Planner',
-          approver: CURRENT_USER_NAME,
+          approver: primaryUserName,
           status: 'Approved',
           timestamp: 'Just now',
           note: 'Simulated and validated against Ripple dependency graph.',
@@ -1492,7 +1610,7 @@ export default function App() {
         {
           id: `${code}-s2`,
           role: 'Operations Director',
-          approver: CURRENT_USER_NAME,
+          approver: primaryUserName,
           status: 'Pending',
           note: 'Awaiting governance approval (baseline schedule remains unchanged).',
         },
@@ -1501,7 +1619,7 @@ export default function App() {
         {
           id: `${code}-h-${Date.now()}`,
           timestamp: 'Just now',
-          actor: CURRENT_USER_NAME,
+          actor: primaryUserName,
           action: existingApproval
             ? `Updated pending approval from Foresight (${scenario.name})`
             : `Submitted Foresight scenario "${scenario.name}" for approval`,
@@ -1587,6 +1705,16 @@ export default function App() {
 
     if (action.type === 'tasks') {
       if (action.taskId) {
+        const ownerProj = projects.find((p) =>
+          p.tasks.some((t) => t.id === action.taskId)
+        );
+        if (
+          ownerProj &&
+          selectedOrganisation !== 'All Organisations' &&
+          selectedOrganisation !== ownerProj.organisation
+        ) {
+          setSelectedOrganisation(ownerProj.organisation);
+        }
         setFocusedTaskRequest({ id: action.taskId, nonce: Date.now() });
       }
       setActiveSection('tasks');
@@ -1595,6 +1723,19 @@ export default function App() {
 
     if (action.type === 'approvals') {
       if (action.approvalId) {
+        const targetApr = operationalApprovals.find(
+          (a) => a.id === action.approvalId
+        );
+        const ownerProj = targetApr
+          ? projects.find((p) => p.id === targetApr.projectId)
+          : undefined;
+        if (
+          ownerProj &&
+          selectedOrganisation !== 'All Organisations' &&
+          selectedOrganisation !== ownerProj.organisation
+        ) {
+          setSelectedOrganisation(ownerProj.organisation);
+        }
         setFocusedApprovalRequest({ id: action.approvalId, nonce: Date.now() });
       }
       setActiveSection('approvals');
@@ -1602,8 +1743,72 @@ export default function App() {
     }
 
     if (action.type === 'resources') {
+      if (action.resourceId) {
+        const targetRes = resources.find((r) => r.id === action.resourceId);
+        if (
+          targetRes &&
+          selectedOrganisation !== 'All Organisations' &&
+          selectedOrganisation !== targetRes.organisation
+        ) {
+          setSelectedOrganisation(targetRes.organisation);
+        }
+        setFocusedResourceRequest({ id: action.resourceId, nonce: Date.now() });
+      }
       setActiveSection('resources');
     }
+  };
+
+  const handleNavigateWorkspaceAlert = (
+    alert: WorkspaceAlert,
+    openRipple = false
+  ) => {
+    if (openRipple && alert.rippleTaskId) {
+      setFocusedRippleTaskId(alert.rippleTaskId);
+      setFocusedRippleApprovalId(alert.approvalId ?? null);
+      setRippleOrigin(
+        alert.targetSection === 'approvals'
+          ? 'approvals'
+          : alert.targetSection === 'resources'
+          ? 'resources'
+          : 'tasks'
+      );
+      setActiveSection('ripple');
+      return;
+    }
+
+    if (alert.targetSection === 'approvals') {
+      if (alert.approvalId) {
+        setFocusedApprovalRequest({ id: alert.approvalId, nonce: Date.now() });
+      }
+      setActiveSection('approvals');
+      return;
+    }
+
+    if (alert.targetSection === 'resources') {
+      if (alert.resourceId) {
+        setFocusedResourceRequest({ id: alert.resourceId, nonce: Date.now() });
+      }
+      setActiveSection('resources');
+      return;
+    }
+
+    if (alert.targetSection === 'tasks') {
+      if (alert.taskId) {
+        setFocusedTaskRequest({ id: alert.taskId, nonce: Date.now() });
+      }
+      setActiveSection('tasks');
+      return;
+    }
+
+    if (alert.targetSection === 'operations') {
+      if (alert.projectId) {
+        setFocusedProjectRequest({ id: alert.projectId, nonce: Date.now() });
+      }
+      setActiveSection('operations');
+      return;
+    }
+
+    setActiveSection('ripple');
   };
 
   return (
@@ -1619,10 +1824,10 @@ export default function App() {
 
       {/* Full-Screen Dashboard Content */}
       <div
-        className={`relative z-10 flex w-full flex-col gap-5 px-4 py-4 sm:px-7 sm:py-5 lg:px-9 lg:py-6 ${
+        className={`relative z-10 flex w-full flex-col ${
           activeSection === 'intelligence'
-            ? 'h-full overflow-hidden'
-            : 'min-h-screen justify-between'
+            ? 'h-full overflow-hidden gap-3 px-3 py-3 sm:px-5 sm:py-3.5 lg:px-7 lg:py-4'
+            : 'min-h-screen justify-between gap-5 px-4 py-4 sm:px-7 sm:py-5 lg:px-9 lg:py-6'
         }`}
       >
         {/* Top Navigation Bar */}
@@ -1630,10 +1835,33 @@ export default function App() {
           activeSection={activeSection}
           onSelectSection={handleSelectNavSection}
           onOpenSearch={() => setActiveModal('search')}
+          isDarkTheme={isDarkTheme}
+          onToggleDarkTheme={handleToggleDarkTheme}
           userName={primaryUserName}
           userInitials={getInitials(primaryUserName)}
           companyName={ordyneSettings.organisation.companyName}
           companyLogoDataUrl={ordyneSettings.organisation.logoDataUrl}
+          notificationsSlot={
+            <NotificationsCenter
+              projects={projects}
+              approvals={operationalApprovals}
+              resources={resources}
+              selectedOrganisation={selectedOrganisation}
+              operationalRules={ordyneSettings.operationalRules}
+              notificationsSettings={ordyneSettings.notifications}
+              isDarkTheme={isDarkTheme}
+              onNavigateAlert={handleNavigateWorkspaceAlert}
+              onAlertDismissed={(alertTitle, undo) => {
+                showToast(`Dismissed alert: ${alertTitle}`, {
+                  tone: 'info',
+                  onUndo: () => {
+                    undo();
+                    showToast('Alert restored', { tone: 'info' });
+                  },
+                });
+              }}
+            />
+          }
         />
 
         {activeSection === 'intelligence' ? (
@@ -1645,6 +1873,7 @@ export default function App() {
               savedScenarios={savedScenarios}
               selectedOrganisation={selectedOrganisation}
               operationalRules={ordyneSettings.operationalRules}
+              isDarkTheme={isDarkTheme}
               initialPromptRequest={pendingIntelligencePrompt}
               onConsumeInitialPrompt={() => setPendingIntelligencePrompt(null)}
               onTriggerNavigation={handleNavigateFromIntelligence}
@@ -1741,9 +1970,10 @@ export default function App() {
               onNavigateWorkspace={(section) => {
                 setActiveSection(section);
               }}
+              isDarkTheme={isDarkTheme}
             />
           ) : activeSection === 'simulator' ? (
-            <SimulatorView
+            <ForesightView
               projects={projects}
               approvals={operationalApprovals}
               resources={resources}
@@ -1762,7 +1992,15 @@ export default function App() {
                 setRippleOrigin('nav');
                 setActiveSection('ripple');
               }}
-              onOpenApprovals={() => setActiveSection('approvals')}
+              onOpenApprovals={(approvalId) => {
+                if (approvalId) {
+                  setFocusedApprovalRequest({
+                    id: approvalId,
+                    nonce: Date.now(),
+                  });
+                }
+                setActiveSection('approvals');
+              }}
             />
           ) : activeSection === 'settings' ? (
             <SettingsView
@@ -1784,7 +2022,7 @@ export default function App() {
               <div className="mt-1 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
                   <h1 className="text-[28px] sm:text-[33px] font-medium tracking-[-0.028em] text-[#171B1E] dark:text-white leading-[1.12]">
-                    Welcome Back, {primaryFirstName}
+                    {timeGreeting}, {primaryFirstName}
                   </h1>
                 </div>
               </div>
@@ -1805,6 +2043,7 @@ export default function App() {
                   <OverviewAskOrdyne
                     onSubmitPrompt={handleAskOrdyneFromOverview}
                     organisationLabel={selectedOrganisation}
+                    isDarkTheme={isDarkTheme}
                   />
                 </div>
 
@@ -1835,6 +2074,10 @@ export default function App() {
                   projects={projects}
                   selectedOrganisation={selectedOrganisation}
                   onOpenTasks={() => handleSelectNavSection('tasks')}
+                  onSelectTask={(taskId) => {
+                    setFocusedTaskRequest({ id: taskId, nonce: Date.now() });
+                    setActiveSection('tasks');
+                  }}
                   onInspectTaskRipple={handleInspectRippleFromTasks}
                 />
                 <LiveRunsStreamCard
@@ -1863,16 +2106,8 @@ export default function App() {
           )}
         </div>
 
-      {/* Non-intrusive Action Feedback Toast */}
-      {toastMessage && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 rounded-full bg-[#171B1E]/92 dark:bg-white/95 px-4 py-2 text-[12px] font-medium text-white dark:text-[#171B1E] shadow-xl backdrop-blur-md"
-        >
-          {toastMessage}
-        </div>
-      )}
+      {/* Rich Action Feedback Toast with Status Icon, Dismiss & Undo */}
+      <ToastNotification toast={toast} onDismiss={() => setToast(null)} />
 
       {/* Interactive Modals */}
       <ActionModals

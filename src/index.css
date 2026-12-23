@@ -6,6 +6,10 @@
     font-family: 'Poppins', 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
     color: #171B1E;
     color-scheme: light;
+    --ordyne-surface: rgba(255, 255, 255, 0.88);
+    --ordyne-surface-subtle: rgba(248, 251, 250, 0.72);
+    --ordyne-border-hairline: rgba(23, 27, 30, 0.075);
+    --ordyne-scroll-shadow: rgba(18, 36, 42, 0.12);
   }
 
   html {
@@ -83,6 +87,15 @@
   }
 }
 
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 .font-display {
   font-family: 'Outfit', 'Poppins', sans-serif;
 }
@@ -114,8 +127,8 @@
 }
 
 .glass-inner {
-  background: rgba(255, 255, 255, 0.68);
-  border: 1px solid rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid rgba(23, 27, 30, 0.055);
 }
 
 .glass-pill {
@@ -356,8 +369,7 @@
   }
 }
 
-/* Always keep React Flow / Ripple dependency graph in Ordyne's crisp light theme */
-.react-flow,
+/* Always keep React Flow / Ripple dependency graph aligned with active workspace theme */
 .react-flow.light {
   color-scheme: light !important;
   --xy-background-color: #F6F9F9;
@@ -368,8 +380,22 @@
   --xy-controls-button-color-default: #171B1E;
 }
 
-.react-flow__background {
+.react-flow.dark {
+  color-scheme: dark !important;
+  --xy-background-color: #0F161A;
+  --xy-background-color-default: #0F161A;
+  --xy-node-background-color-default: #162026;
+  --xy-edge-label-background-color-default: #141E24;
+  --xy-controls-button-background-color-default: #162026;
+  --xy-controls-button-color-default: #EEF3F5;
+}
+
+.react-flow.light .react-flow__background {
   background-color: #F6F9F9 !important;
+}
+
+.react-flow.dark .react-flow__background {
+  background-color: #0F161A !important;
 }
 
 /* Guarantee Ripple edge paths always sit beneath written edge labels and node cards */
@@ -384,3 +410,368 @@
 .react-flow .react-flow__nodes {
   z-index: 10;
 }
+
+/* ==========================================================================
+   Ordyne Obsidian Dark Theme — Cohesive Nocturnal Glass Surfaces & Contrast
+   ========================================================================== */
+html.dark {
+  color-scheme: dark;
+  color: #EEF3F5;
+  background-color: #080D10;
+  --ordyne-surface: rgba(20, 29, 36, 0.92);
+  --ordyne-surface-subtle: rgba(15, 22, 27, 0.78);
+  --ordyne-border-hairline: rgba(255, 255, 255, 0.09);
+  --ordyne-scroll-shadow: rgba(0, 0, 0, 0.45);
+}
+
+html.dark body {
+  color: #EEF3F5;
+  background-color: #080D10;
+  letter-spacing: 0.005em;
+}
+
+html.dark ::-webkit-scrollbar-track {
+  background: rgba(12, 19, 24, 0.72);
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background-color: #2C3B44;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background-color: #3D515D;
+}
+
+html.dark .glass-panel {
+  background: rgba(17, 25, 31, 0.78);
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 12px 34px -10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+html.dark .glass-panel-soft {
+  background: rgba(15, 22, 27, 0.68);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+html.dark .glass-inner {
+  background: rgba(22, 32, 39, 0.54);
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .glass-pill {
+  background: rgba(25, 36, 43, 0.88);
+  border-color: rgba(255, 255, 255, 0.11);
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.35);
+}
+
+/* Invert black Ordyne marks cleanly on dark surfaces (single source of truth) */
+html.dark img[src="/assets/ordyne-mark.png"] {
+  filter: invert(1) brightness(0.96);
+}
+
+/* Dark theme surfaces */
+html.dark .bg-white,
+html.dark .bg-white\/98,
+html.dark .bg-white\/97,
+html.dark .bg-white\/96,
+html.dark .bg-white\/95,
+html.dark .bg-white\/94,
+html.dark .bg-white\/92,
+html.dark .bg-white\/90,
+html.dark .bg-white\/88,
+html.dark .bg-white\/86,
+html.dark .bg-white\/85,
+html.dark .bg-white\/84,
+html.dark .bg-white\/82,
+html.dark .bg-white\/80,
+html.dark .bg-white\/78,
+html.dark .bg-white\/76,
+html.dark .bg-white\/75,
+html.dark .bg-white\/72,
+html.dark .bg-white\/70,
+html.dark .bg-white\/68,
+html.dark .bg-white\/65,
+html.dark .bg-white\/62,
+html.dark .bg-white\/60,
+html.dark .bg-white\/55,
+html.dark .bg-white\/50,
+html.dark .bg-white\/48,
+html.dark .bg-white\/45,
+html.dark .bg-white\/40,
+html.dark .bg-white\/30 {
+  background-color: rgba(20, 29, 36, 0.9);
+}
+
+html.dark .bg-\[\#F6F9F9\],
+html.dark .bg-\[\#F6F9F9\]\/95,
+html.dark .bg-\[\#F4F8F7\]\/96,
+html.dark .bg-\[\#F4F7F6\],
+html.dark .bg-\[\#EEF3F2\],
+html.dark .bg-\[\#EDF4F3\],
+html.dark .bg-\[\#EFF3F5\],
+html.dark .bg-\[\#F1EFFA\],
+html.dark .bg-\[\#E6ECEB\],
+html.dark .bg-\[\#F8FAFA\],
+html.dark .bg-\[\#F8FAFA\]\/65,
+html.dark .bg-\[\#F8FAFA\]\/80,
+html.dark .bg-\[\#F8FBFA\],
+html.dark .bg-\[\#FAFDFC\],
+html.dark .bg-\[\#FAFDFC\]\/80,
+html.dark .bg-\[\#FAFCFC\],
+html.dark .bg-\[\#FCFBF7\],
+html.dark .bg-\[\#F7FAFA\],
+html.dark .bg-\[\#FAFAFB\],
+html.dark .bg-\[\#F4F7F7\]\/70,
+html.dark .bg-\[\#F3F7F6\],
+html.dark .bg-\[\#F3F6F6\],
+html.dark .bg-\[\#F9FBFA\],
+html.dark .bg-\[\#F0F3F2\],
+html.dark .bg-\[\#F5F8F7\],
+html.dark .bg-\[\#F5FAF9\],
+html.dark .bg-\[\#F4FAF9\],
+html.dark .bg-\[\#E5ECEB\],
+html.dark .bg-\[\#EDF2F1\],
+html.dark .bg-\[\#F1F5F6\],
+html.dark .bg-\[\#F3F0FA\],
+html.dark .bg-\[\#EEF4F3\],
+html.dark .bg-\[\#EDF5F4\],
+html.dark .bg-\[\#EAF2F1\] {
+  background-color: #162128;
+}
+
+html.dark .hover\:bg-white:hover,
+html.dark .hover\:bg-white\/92:hover,
+html.dark .hover\:bg-white\/85:hover,
+html.dark .hover\:bg-white\/75:hover,
+html.dark .hover\:bg-white\/70:hover,
+html.dark .hover\:bg-white\/60:hover,
+html.dark .hover\:bg-white\/55:hover,
+html.dark .hover\:bg-\[\#F3F7F6\]:hover,
+html.dark .hover\:bg-\[\#EEF4F3\]:hover,
+html.dark .hover\:bg-\[\#EDF4F3\]:hover,
+html.dark .hover\:bg-\[\#F8FBFA\]:hover,
+html.dark .hover\:bg-\[\#FAFDFC\]:hover,
+html.dark .hover\:bg-\[\#F7FAF9\]:hover {
+  background-color: #1D2B34;
+}
+
+html.dark .focus-within\:bg-white:focus-within,
+html.dark .focus-within\:bg-white\/96:focus-within {
+  background-color: #19252E;
+}
+
+/* Dark theme subtle status badges & pills */
+html.dark .bg-\[\#E6F4F1\],
+html.dark .bg-\[\#E6F4F2\],
+html.dark .bg-\[\#E6F4F2\]\/95,
+html.dark .bg-\[\#EAF5F4\],
+html.dark .bg-\[\#EAF4F2\],
+html.dark .bg-\[\#EEF8F6\],
+html.dark .bg-\[\#F2FAF8\],
+html.dark .bg-\[\#F2FAF8\]\/75,
+html.dark .bg-\[\#F3FAF8\]\/55,
+html.dark .bg-\[\#E6FAF3\],
+html.dark .bg-\[\#DFF2EC\],
+html.dark .bg-\[\#EAF4F3\],
+html.dark .bg-\[\#F0F7F5\],
+html.dark .bg-\[\#D7EFE5\],
+html.dark .bg-\[\#D7EFE5\]\/90,
+html.dark .hover\:bg-\[\#D8EFEA\]:hover,
+html.dark .hover\:bg-\[\#DCF0ED\]:hover {
+  background-color: rgba(15, 118, 110, 0.24);
+}
+
+html.dark .bg-\[\#FCE8DF\],
+html.dark .bg-\[\#FCE1DE\],
+html.dark .bg-\[\#FCE1DE\]\/95,
+html.dark .bg-\[\#FCECE7\],
+html.dark .bg-\[\#FDF1EE\],
+html.dark .bg-\[\#FEF2F0\],
+html.dark .bg-\[\#FFF1EE\],
+html.dark .bg-\[\#FFF1EE\]\/95,
+html.dark .bg-\[\#FFF3F0\],
+html.dark .bg-\[\#FFF4EF\],
+html.dark .bg-\[\#FFF5F2\],
+html.dark .bg-\[\#FFF5F2\]\/92,
+html.dark .bg-\[\#FFF5F0\],
+html.dark .bg-\[\#FFF5F0\]\/90,
+html.dark .bg-\[\#FFF6F3\],
+html.dark .bg-\[\#FFF7F4\]\/85,
+html.dark .bg-\[\#FFF8F6\],
+html.dark .hover\:bg-\[\#FFE6E0\]:hover {
+  background-color: rgba(200, 62, 43, 0.22);
+}
+
+html.dark .bg-\[\#F8EDD6\],
+html.dark .bg-\[\#FEF7EB\],
+html.dark .bg-\[\#FFFBF8\],
+html.dark .bg-\[\#FDF0E3\]\/85 {
+  background-color: rgba(180, 83, 9, 0.22);
+}
+
+html.dark .bg-\[\#FDECE7\]\/85 {
+  background-color: rgba(200, 62, 43, 0.22);
+}
+
+html.dark .bg-\[\#E6F4F2\]\/80 {
+  background-color: rgba(15, 118, 110, 0.24);
+}
+
+/* Primary charcoal buttons stay distinct against dark panels */
+html.dark .bg-\[\#171B1E\],
+html.dark .bg-\[\#18181B\] {
+  background-color: #0F766E;
+}
+
+/* Dark theme typography hierarchy */
+html.dark .text-\[\#171B1E\],
+html.dark .text-\[\#18181B\],
+html.dark .text-\[\#111518\],
+html.dark .text-\[\#1F252A\],
+html.dark .text-\[\#1F252B\],
+html.dark .text-\[\#221E1C\],
+html.dark .text-\[\#262E34\],
+html.dark .text-\[\#27272A\],
+html.dark .text-\[\#2B333A\] {
+  color: #EEF3F5;
+}
+
+html.dark .text-\[\#333C43\],
+html.dark .text-\[\#353E45\],
+html.dark .text-\[\#39474E\],
+html.dark .text-\[\#3B4248\],
+html.dark .text-\[\#3B464D\],
+html.dark .text-\[\#3C464D\],
+html.dark .text-\[\#3F3F46\],
+html.dark .text-\[\#3F4B52\],
+html.dark .text-\[\#445058\],
+html.dark .text-\[\#47525A\],
+html.dark .text-\[\#4B565E\],
+html.dark .text-\[\#4B5A60\],
+html.dark .text-\[\#4D5C62\],
+html.dark .text-\[\#52525B\],
+html.dark .text-\[\#526066\],
+html.dark .text-\[\#556168\],
+html.dark .text-\[\#57676E\],
+html.dark .text-\[\#5C6870\],
+html.dark .text-\[\#284745\] {
+  color: #B4C3CB;
+}
+
+html.dark .text-\[\#626E76\],
+html.dark .text-\[\#637178\],
+html.dark .text-\[\#647078\],
+html.dark .text-\[\#647178\],
+html.dark .text-\[\#657379\],
+html.dark .text-\[\#66737B\],
+html.dark .text-\[\#697278\],
+html.dark .text-\[\#71717A\],
+html.dark .text-\[\#717C82\],
+html.dark .text-\[\#5C534D\],
+html.dark .text-\[\#55706D\],
+html.dark .text-\[\#78848C\],
+html.dark .text-\[\#7A848B\],
+html.dark .text-\[\#7A878E\] {
+  color: #93A6B0;
+}
+
+html.dark .hover\:text-\[\#171B1E\]:hover,
+html.dark .hover\:text-\[\#18181B\]:hover {
+  color: #FFFFFF;
+}
+
+/* Luminous dark-mode accent text for high legibility */
+html.dark .text-\[\#0F766E\],
+html.dark .text-\[\#0B534D\],
+html.dark .text-\[\#065F46\],
+html.dark .text-\[\#176E68\],
+html.dark .text-\[\#176D66\],
+html.dark .text-\[\#1D736E\],
+html.dark .text-\[\#1E7B64\],
+html.dark .text-\[\#1F8350\],
+html.dark .text-\[\#2A7C77\] {
+  color: #45D1C2;
+}
+
+html.dark .text-\[\#C83E2B\],
+html.dark .text-\[\#C2452B\],
+html.dark .text-\[\#A9311F\],
+html.dark .text-\[\#9E2A1B\],
+html.dark .text-\[\#C84A43\],
+html.dark .text-\[\#C84A42\],
+html.dark .text-\[\#B83B28\],
+html.dark .text-\[\#B84A20\],
+html.dark .text-\[\#7F3A2E\],
+html.dark .text-\[\#5F261D\] {
+  color: #F88373;
+}
+
+html.dark .text-\[\#B45309\],
+html.dark .text-\[\#9A6216\],
+html.dark .text-\[\#9A5B13\],
+html.dark .text-\[\#9A5B06\],
+html.dark .text-\[\#B56522\],
+html.dark .text-\[\#9A4B16\] {
+  color: #F6B95E;
+}
+
+/* Dark theme hairline borders & dividers */
+html.dark .border-white,
+html.dark .border-white\/95,
+html.dark .border-white\/90,
+html.dark .border-white\/85,
+html.dark .border-white\/80,
+html.dark .border-white\/75,
+html.dark .border-white\/65,
+html.dark .border-white\/60,
+html.dark .border-\[\#DFE7E6\],
+html.dark .border-\[\#DFE8E7\],
+html.dark .border-\[\#DCE6E4\],
+html.dark .border-\[\#DCE6E5\],
+html.dark .border-\[\#D6E0DF\],
+html.dark .border-\[\#D7E3E1\]\/85,
+html.dark .border-\[\#E4E4E7\],
+html.dark .border-\[\#E4E9E7\],
+html.dark .border-\[\#E4ECEA\]\/80,
+html.dark .border-\[\#E7EFEF\],
+html.dark .border-\[\#E8EFEF\],
+html.dark .border-\[\#EBF0F1\],
+html.dark .border-\[\#ECEEEF\],
+html.dark .border-\[\#EDF2F1\],
+html.dark .border-\[\#EFF3F4\],
+html.dark .border-\[\#EFF3F2\],
+html.dark .border-\[\#F1F5F4\],
+html.dark .border-\[\#F4F4F5\],
+html.dark .border-\[\#CBE0DC\],
+html.dark .border-\[\#E2E8F0\],
+html.dark .border-\[\#171B1E\]\/\[0\.09\],
+html.dark .border-\[\#171B1E\]\/\[0\.08\],
+html.dark .border-\[\#171B1E\]\/\[0\.07\] {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+html.dark .divide-\[\#EFF3F4\] > :not(:last-child),
+html.dark .divide-\[\#EBF0F1\] > :not(:last-child),
+html.dark .divide-\[\#EEF3F2\] > :not(:last-child),
+html.dark .divide-\[\#F1F1F3\] > :not(:last-child),
+html.dark .divide-\[\#171B1E\]\/\[0\.07\] > :not(:last-child) {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Dark theme New Chat gradient button in Intelligence sidebar */
+html.dark .ordyne-newchat-btn {
+  background: #16222A;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.45);
+}
+
+html.dark .ordyne-newchat-gradient {
+  opacity: 0.28;
+}
+
+html.dark .ordyne-newchat-rim {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
