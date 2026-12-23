@@ -9,7 +9,7 @@
 
 **Project:** Ordyne  
 **Linear ID:** [To be assigned]  
-**Author:** Rahul Balaskandan — Product Owner / CEO  
+**Author:** Rahul Balaskandan — Product Owner
 **Status:** Draft — Prototype Development  
 **Last Updated:** 2026-12-23  
 **Organization:** Reditus Labs  
