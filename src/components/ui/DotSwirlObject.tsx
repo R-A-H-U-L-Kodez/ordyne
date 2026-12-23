@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { ORDYNE_VORTEX_DOTS } from '../../data/ordyneVortexDots';
+import { ORDYNE_VORTEX_DOTS } from './ordyne-vortex-dots';
 
 export interface DotSwirlObjectProps {
   size?: number;

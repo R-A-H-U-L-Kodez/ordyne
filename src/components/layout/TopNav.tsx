@@ -139,7 +139,7 @@ export const TopNav: React.FC<TopNavProps> = ({
         className="order-1 flex items-center gap-2 rounded-full py-1 pr-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#248A84] whitespace-nowrap shrink-0 cursor-pointer"
       >
         <img
-          src={companyLogoDataUrl || '/assets/ordyne-logo.png'}
+          src={companyLogoDataUrl || '/branding/ordyne-logo.png'}
           alt={companyName || 'Ordyne'}
           draggable={false}
           className={`h-6 sm:h-[30px] w-auto max-w-[132px] sm:max-w-[140px] object-contain select-none ${

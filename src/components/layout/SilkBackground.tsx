@@ -1,5 +1,5 @@
 import React from 'react';
-import { UiThemeMode } from '../../data/operationsData';
+import { UiThemeMode } from '../../data/operations';
 
 interface SilkBackgroundProps {
   theme?: UiThemeMode;

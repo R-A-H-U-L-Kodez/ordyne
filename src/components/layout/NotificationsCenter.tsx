@@ -21,7 +21,7 @@ import {
   OrdyneSettingsState,
   OrganisationName,
   formatInrAmount,
-} from '../../data/operationsData';
+} from '../../data/operations';
 import {
   TODAY_ISO,
   computeDownstreamRipple,
@@ -30,7 +30,7 @@ import {
   getAllEnrichedResources,
   getAllEnrichedTasks,
   parseIsoDayDiff,
-} from '../../engines/operationsEngine';
+} from '../../engine/metrics-engine';
 
 export type NotificationCategory = 'sla' | 'conflict' | 'schedule';
 export type NotificationSeverity = 'critical' | 'warning' | 'info';

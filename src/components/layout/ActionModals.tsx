@@ -19,15 +19,15 @@ import {
   CompliancePolicy,
   DataConnector,
   LiveRun,
-} from '../../data/dashboardData';
+} from '../../data/demo-organization';
 import {
   ConstructionProject,
   EnterpriseResource,
   OperationalApproval,
   formatInrAmount,
-} from '../../data/operationsData';
-import { RippleDisruptionEvent } from '../../engines/rippleEngine';
-import { SimulatorScenario } from '../../engines/foresightEngine';
+} from '../../data/operations';
+import { RippleDisruptionEvent } from '../../engine/dependency-engine';
+import { SimulatorScenario } from '../../engine/scenario-engine';
 import { OrdyneSelect } from '../ui/OrdyneSelect';
 
 export type ActiveModalType =

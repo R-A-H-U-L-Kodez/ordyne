@@ -466,7 +466,7 @@ html.dark .glass-pill {
 }
 
 /* Invert black Ordyne marks cleanly on dark surfaces (single source of truth) */
-html.dark img[src="/assets/ordyne-mark.png"] {
+html.dark img[src="/branding/ordyne-mark.png"] {
   filter: invert(1) brightness(0.96);
 }
 

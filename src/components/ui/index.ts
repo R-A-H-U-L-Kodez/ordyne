@@ -11,19 +11,6 @@ export type { OrdyneModalProps } from './OrdyneModal';
 export { OrdyneDrawer } from './OrdyneDrawer';
 export type { OrdyneDrawerProps } from './OrdyneDrawer';
 
-export { PageHeader } from './PageHeader';
-export type { PageHeaderProps } from './PageHeader';
-
-export { SummaryStatStrip } from './SummaryStatStrip';
-export type {
-  SummaryStatItem,
-  SummaryStatStripProps,
-  StatMetaTone,
-} from './SummaryStatStrip';
-
-export { SearchInput } from './SearchInput';
-export type { SearchInputProps } from './SearchInput';
-
 export {
   FormField,
   OrdyneInput,
@@ -42,17 +29,28 @@ export type {
   SegmentedOption,
 } from './SegmentedControl';
 
-export { EmptyState } from './EmptyState';
-export type { EmptyStateProps } from './EmptyState';
-
 export { ToggleSwitch } from './ToggleSwitch';
 export type { ToggleSwitchProps } from './ToggleSwitch';
 
 export { OrdyneSelect } from './OrdyneSelect';
 export type { OrdyneSelectOption } from './OrdyneSelect';
 
-export { ScrollableTableShell } from './ScrollableTableShell';
-export type { ScrollableTableShellProps } from './ScrollableTableShell';
-
-export { ToastNotification } from './ToastNotification';
-export type { ToastItem, ToastTone } from './ToastNotification';
+export {
+  PageHeader,
+  SummaryStatStrip,
+  SearchInput,
+  EmptyState,
+  ScrollableTableShell,
+  ToastNotification,
+} from '../shared';
+export type {
+  PageHeaderProps,
+  SummaryStatItem,
+  SummaryStatStripProps,
+  StatMetaTone,
+  SearchInputProps,
+  EmptyStateProps,
+  ScrollableTableShellProps,
+  ToastItem,
+  ToastTone,
+} from '../shared';

@@ -1,0 +1,1 @@
+export { ForesightView } from './ForesightView';

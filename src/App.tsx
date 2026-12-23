@@ -6,43 +6,32 @@ import {
   WorkspaceAlert,
 } from './components/layout/NotificationsCenter';
 import { ToastItem, ToastNotification, ToastTone } from './components/ui';
-import { GettingStartedCard, LiveAttentionItem } from './features/overview/GettingStartedCard';
-import { CompliancePulseCard } from './features/overview/CompliancePulseCard';
-import { KpiMetricCards } from './features/overview/KpiMetricCards';
-import { CostForecastCard } from './features/overview/CostForecastCard';
-import { LiveRunsStreamCard } from './features/overview/LiveRunsStreamCard';
+import type { LiveAttentionItem } from './components/dashboard/GettingStartedCard';
+import { DashboardView } from './app/dashboard';
 import { ActionModals, ActiveModalType, GlobalSearchTarget } from './components/layout/ActionModals';
-import { OperationsView } from './features/operations/OperationsView';
-import { TasksView } from './features/tasks/TasksView';
-import { ApprovalsView } from './features/approvals/ApprovalsView';
-import { CreateApprovalInput } from './features/approvals/CreateApprovalModal';
-import { ResourcesView } from './features/resources/ResourcesView';
-import { AssignResourceInput } from './features/resources/AssignResourceModal';
-import { RippleFocusView } from './features/ripple/RippleFocusView';
-import { ForesightView } from './features/foresight/ForesightView';
+import { OperationsView } from './app/operations';
+import { TasksView } from './app/tasks';
+import { ApprovalsView } from './app/approvals';
+import { CreateApprovalInput } from './components/operations/CreateApprovalModal';
+import { ResourcesView } from './app/resources';
+import { AssignResourceInput } from './components/operations/AssignResourceModal';
+import { RippleFocusView } from './app/workflows';
+import { ForesightView } from './app/simulator';
 import {
   IntelligencePromptRequest,
   IntelligenceView,
-} from './features/intelligence/IntelligenceView';
-import { OverviewAskOrdyne } from './features/overview/OverviewAskOrdyne';
-import { SettingsView } from './features/settings/SettingsView';
-import { IntelligenceNavigationAction } from './engines/intelligenceEngine';
+} from './app/intelligence';
+import { SettingsView } from './app/settings';
+import { IntelligenceNavigationAction } from './engine/intelligence-engine';
 import {
-  INITIAL_APPROVALS,
-  INITIAL_CHECKLIST,
-  INITIAL_CONNECTORS,
+  DEMO_AGENT_POOL,
   INITIAL_POLICIES,
-  INITIAL_RUNS,
   LiveRun,
   TRANSLATIONS,
-} from './data/dashboardData';
+} from './data/demo-organization';
 import {
   ConstructionProject,
-  DEFAULT_ORDYNE_SETTINGS,
   EnterpriseResource,
-  INITIAL_ENTERPRISE_RESOURCES,
-  INITIAL_OPERATIONAL_APPROVALS,
-  INITIAL_OPERATIONS_PROJECTS,
   OperationalApproval,
   OrdyneSettingsState,
   OrganisationName,
@@ -54,10 +43,9 @@ import {
   UiThemeMode,
   formatInrAmount,
   getInitials,
-  loadPersistedOrdyneSettings,
-  persistOrdyneSettings,
+  getTimeBasedGreeting,
   setActiveDisplayCurrency,
-} from './data/operationsData';
+} from './data/operations';
 import {
   CURRENT_USER_NAME,
   TODAY_ISO,
@@ -66,111 +54,65 @@ import {
   applyApprovalDecisionToRecord,
   buildDefaultSupplierMeta,
   computeDueLabel,
-  computeOverviewIndicators,
   computeResourceSummary,
   formatShortDate,
   getAllEnrichedResources,
   isTaskOverdue,
   recalculateProjectFromTasks,
   setActiveDisplayPreferences,
-} from './engines/operationsEngine';
+} from './engine/metrics-engine';
+import { computeOverviewIndicators } from './engine/operational-health';
 import {
-  INITIAL_SAVED_SCENARIOS,
   INTERVENTION_OPTIONS,
   ScenarioEvaluationResult,
   SimulatorScenario,
   mapInterventionToApprovalCategory,
-} from './engines/foresightEngine';
-import { getRippleDisruptionEvents } from './engines/rippleEngine';
-
-const DEMO_AGENT_POOL = [
-  { name: 'Claims-Checker', latency: '2.1s', latencyMs: 2100, tokens: '16.2K', cost: '$0.38', model: 'ordyne-reasoner-v3' },
-  { name: 'KYC-Validator', latency: '1.1s', latencyMs: 1100, tokens: '8.7K', cost: '$0.17', model: 'ordyne-verify-fast' },
-  { name: 'Policy-Sentry', latency: '1.9s', latencyMs: 1900, tokens: '14.5K', cost: '$0.31', model: 'ordyne-sentinel-pro' },
-  { name: 'Swift-Analyzer', latency: '1.3s', latencyMs: 1300, tokens: '11.4K', cost: '$0.24', model: 'ordyne-flash-2' },
-];
-
-const WORKSPACE_STATE_STORAGE_KEY = 'ordyne_workspace_state_v2';
-
-const getTimeBasedGreeting = (now: Date = new Date()): string => {
-  const hour = now.getHours();
-  if (hour >= 5 && hour < 12) return 'Good morning';
-  if (hour >= 12 && hour < 17) return 'Good afternoon';
-  return 'Good evening';
-};
-
-interface PersistedWorkspaceState {
-  projects?: ConstructionProject[];
-  operationalApprovals?: OperationalApproval[];
-  resources?: EnterpriseResource[];
-  savedScenarios?: SimulatorScenario[];
-  reviewedAttentionIds?: string[];
-  selectedOrganisation?: OrganisationName | 'All Organisations';
-}
-
-const loadPersistedWorkspaceState = (): PersistedWorkspaceState => {
-  if (typeof window === 'undefined') return {};
-  try {
-    const raw = window.localStorage.getItem(WORKSPACE_STATE_STORAGE_KEY);
-    if (!raw) return {};
-    return JSON.parse(raw) as PersistedWorkspaceState;
-  } catch {
-    return {};
-  }
-};
+} from './engine/scenario-engine';
+import { getRippleDisruptionEvents } from './engine/dependency-engine';
+import { useOrganizationStore } from './store/organization-store';
 
 export default function App() {
-  const initialWorkspace = useMemo(() => loadPersistedWorkspaceState(), []);
-  const [ordyneSettings, setOrdyneSettings] = useState<OrdyneSettingsState>(() =>
-    loadPersistedOrdyneSettings()
-  );
+  const {
+    ordyneSettings,
+    setOrdyneSettings,
+    checklist,
+    setChecklist,
+    policies,
+    setPolicies,
+    runs,
+    setRuns,
+    connectors,
+    setConnectors,
+    approvals,
+    setApprovals,
+    projects,
+    setProjects,
+    operationalApprovals,
+    setOperationalApprovals,
+    resources,
+    setResources,
+    savedScenarios,
+    setSavedScenarios,
+    reviewedAttentionIds,
+    setReviewedAttentionIds,
+    selectedOrganisation,
+    setSelectedOrganisation,
+    persistSettings,
+    resetSettingsToDefault,
+  } = useOrganizationStore();
   const [activeSection, setActiveSection] = useState<NavSectionId>(
-    () => loadPersistedOrdyneSettings().preferences.defaultLandingPage
+    () => ordyneSettings.preferences.defaultLandingPage
   );
-  const [checklist, setChecklist] = useState(INITIAL_CHECKLIST);
-  const [policies, setPolicies] = useState(INITIAL_POLICIES);
-  const [runs, setRuns] = useState<LiveRun[]>(INITIAL_RUNS);
-  const [connectors, setConnectors] = useState(INITIAL_CONNECTORS);
-  const [approvals, setApprovals] = useState(INITIAL_APPROVALS);
   const [activeModal, setActiveModal] = useState<ActiveModalType>(null);
   const [selectedRun, setSelectedRun] = useState<LiveRun | null>(null);
   const [isDemoRunning] = useState(false);
   const [demoTick, setDemoTick] = useState(0);
   const [toast, setToast] = useState<ToastItem | null>(null);
-  const [projects, setProjects] = useState<ConstructionProject[]>(() =>
-    Array.isArray(initialWorkspace.projects) && initialWorkspace.projects.length > 0
-      ? initialWorkspace.projects
-      : INITIAL_OPERATIONS_PROJECTS
-  );
-  const [operationalApprovals, setOperationalApprovals] = useState<OperationalApproval[]>(() =>
-    Array.isArray(initialWorkspace.operationalApprovals) &&
-    initialWorkspace.operationalApprovals.length > 0
-      ? initialWorkspace.operationalApprovals
-      : INITIAL_OPERATIONAL_APPROVALS
-  );
-  const [resources, setResources] = useState<EnterpriseResource[]>(() =>
-    Array.isArray(initialWorkspace.resources) && initialWorkspace.resources.length > 0
-      ? initialWorkspace.resources
-      : INITIAL_ENTERPRISE_RESOURCES
-  );
-  const [selectedOrganisation, setSelectedOrganisation] = useState<
-    OrganisationName | 'All Organisations'
-  >(() => initialWorkspace.selectedOrganisation ?? 'Stratos Operations');
   const [focusedRippleTaskId, setFocusedRippleTaskId] = useState<string | null>(null);
   const [focusedRippleApprovalId, setFocusedRippleApprovalId] = useState<string | null>(null);
   const [rippleOrigin, setRippleOrigin] = useState<'nav' | 'tasks' | 'approvals' | 'resources'>('nav');
   const [simulatorDisruptionId, setSimulatorDisruptionId] = useState<string | null>(null);
   const [rippleDisruptionId, setRippleDisruptionId] = useState<string | null>(null);
-  const [savedScenarios, setSavedScenarios] = useState<SimulatorScenario[]>(() =>
-    Array.isArray(initialWorkspace.savedScenarios)
-      ? initialWorkspace.savedScenarios
-      : INITIAL_SAVED_SCENARIOS
-  );
-  const [reviewedAttentionIds, setReviewedAttentionIds] = useState<string[]>(() =>
-    Array.isArray(initialWorkspace.reviewedAttentionIds)
-      ? initialWorkspace.reviewedAttentionIds
-      : []
-  );
   const [pendingIntelligencePrompt, setPendingIntelligencePrompt] =
     useState<IntelligencePromptRequest | null>(null);
   const [focusedProjectRequest, setFocusedProjectRequest] = useState<{
@@ -189,32 +131,6 @@ export default function App() {
     id: string;
     nonce: number;
   } | null>(null);
-
-  useEffect(() => {
-    try {
-      const payload: PersistedWorkspaceState = {
-        projects,
-        operationalApprovals,
-        resources,
-        savedScenarios,
-        reviewedAttentionIds,
-        selectedOrganisation,
-      };
-      window.localStorage.setItem(
-        WORKSPACE_STATE_STORAGE_KEY,
-        JSON.stringify(payload)
-      );
-    } catch {
-      // Ignore storage quota errors gracefully
-    }
-  }, [
-    projects,
-    operationalApprovals,
-    resources,
-    savedScenarios,
-    reviewedAttentionIds,
-    selectedOrganisation,
-  ]);
 
   const primaryUserName = useMemo(() => {
     const activeUser = ordyneSettings.users.find((u) => u.status === 'Active');
@@ -265,7 +181,7 @@ export default function App() {
           theme: nextTheme,
         },
       };
-      persistOrdyneSettings(updated);
+      persistSettings(updated);
       return updated;
     });
   };
@@ -1643,8 +1559,7 @@ export default function App() {
   };
 
   const handleSaveOrdyneSettings = (next: OrdyneSettingsState) => {
-    setOrdyneSettings(next);
-    persistOrdyneSettings(next);
+    persistSettings(next);
     setActiveDisplayPreferences(
       next.preferences.dateFormat,
       next.preferences.timeFormat
@@ -1654,9 +1569,7 @@ export default function App() {
   };
 
   const handleRestoreDefaultSettings = () => {
-    const defaults = structuredClone(DEFAULT_ORDYNE_SETTINGS);
-    setOrdyneSettings(defaults);
-    persistOrdyneSettings(defaults);
+    const defaults = resetSettingsToDefault();
     setActiveDisplayPreferences(
       defaults.preferences.dateFormat,
       defaults.preferences.timeFormat
@@ -2017,92 +1930,52 @@ export default function App() {
               onRestoreDefaults={handleRestoreDefaultSettings}
             />
           ) : (
-            <>
-              {/* Welcome Header */}
-              <div className="mt-1 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0">
-                  <h1 className="text-[28px] sm:text-[33px] font-medium tracking-[-0.028em] text-[#171B1E] dark:text-white leading-[1.12]">
-                    {timeGreeting}, {primaryFirstName}
-                  </h1>
-                </div>
-              </div>
-
-              {/* Upper Hero Split: Priority Attention (Left) + Ask Ordyne Translucent Card (Center) + Operational Health (Right) */}
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-[290px_1fr_296px] xl:grid-cols-[302px_1fr_308px] items-stretch">
-                <GettingStartedCard
-                  title={t.gettingStarted}
-                  items={checklist}
-                  onToggleItem={handleToggleChecklist}
-                  liveItems={liveAttentionItems}
-                  reviewedIds={reviewedAttentionIds}
-                  onToggleReviewed={handleToggleReviewedAttention}
-                  onNavigateItem={handleNavigateAttentionItem}
-                />
-
-                <div className="order-first md:col-span-2 lg:order-none lg:col-span-1 h-full">
-                  <OverviewAskOrdyne
-                    onSubmitPrompt={handleAskOrdyneFromOverview}
-                    organisationLabel={selectedOrganisation}
-                    isDarkTheme={isDarkTheme}
-                  />
-                </div>
-
-                <CompliancePulseCard
-                  title={t.compliancePulse}
-                  coverageLabel={t.policyCoverage}
-                  policies={policies}
-                  onTogglePolicyStatus={handleTogglePolicy}
-                  onActivateAll={handleActivateAllPolicies}
-                  onResetPolicies={handleResetPolicies}
-                  indicators={overviewIndicators}
-                />
-              </div>
-
-              {/* Middle Row: 4 Bespoke Telemetry KPI Cards */}
-              <KpiMetricCards
-                demoTick={demoTick}
-                indicators={overviewIndicators}
-                projects={scopedOverviewProjects}
-                onNavigateSection={handleSelectNavSection}
-              />
-
-              {/* Bottom Row: Live Site Activity (Left 46.5%) + Ordyne Intelligence (Right 53.5%) */}
-              <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-[46.5%_1fr] items-stretch">
-                <CostForecastCard
-                  title={t.costForecast}
-                  demoTick={demoTick}
-                  projects={projects}
-                  selectedOrganisation={selectedOrganisation}
-                  onOpenTasks={() => handleSelectNavSection('tasks')}
-                  onSelectTask={(taskId) => {
-                    setFocusedTaskRequest({ id: taskId, nonce: Date.now() });
-                    setActiveSection('tasks');
-                  }}
-                  onInspectTaskRipple={handleInspectRippleFromTasks}
-                />
-                <LiveRunsStreamCard
-                  title={t.liveRuns}
-                  runs={runs}
-                  isDemoRunning={isDemoRunning}
-                  onSelectRun={handleOpenRunDetail}
-                  disruptions={scopedDisruptions}
-                  onInspectDisruption={(disruptionId) => {
-                    setRippleDisruptionId(disruptionId);
-                    setFocusedRippleTaskId(null);
-                    setFocusedRippleApprovalId(null);
-                    setRippleOrigin('nav');
-                    setActiveSection('ripple');
-                  }}
-                  onSimulateDisruption={(disruptionId) => {
-                    setSimulatorDisruptionId(disruptionId);
-                    setRippleDisruptionId(disruptionId);
-                    setActiveSection('simulator');
-                    showToast('Loaded disruption into Foresight');
-                  }}
-                  onOpenIntelligence={() => handleSelectNavSection('intelligence')}
-                />
-              </div>
-            </>
+            <DashboardView
+              greeting={timeGreeting}
+              firstName={primaryFirstName}
+              titles={t}
+              checklist={checklist}
+              onToggleChecklist={handleToggleChecklist}
+              liveAttentionItems={liveAttentionItems}
+              reviewedAttentionIds={reviewedAttentionIds}
+              onToggleReviewedAttention={handleToggleReviewedAttention}
+              onNavigateAttentionItem={handleNavigateAttentionItem}
+              onAskOrdyne={handleAskOrdyneFromOverview}
+              selectedOrganisation={selectedOrganisation}
+              isDarkTheme={isDarkTheme}
+              policies={policies}
+              onTogglePolicy={handleTogglePolicy}
+              onActivateAllPolicies={handleActivateAllPolicies}
+              onResetPolicies={handleResetPolicies}
+              overviewIndicators={overviewIndicators}
+              demoTick={demoTick}
+              scopedProjects={scopedOverviewProjects}
+              allProjects={projects}
+              runs={runs}
+              isDemoRunning={isDemoRunning}
+              onSelectRun={handleOpenRunDetail}
+              scopedDisruptions={scopedDisruptions}
+              onSelectNavSection={handleSelectNavSection}
+              onSelectTask={(taskId) => {
+                setFocusedTaskRequest({ id: taskId, nonce: Date.now() });
+                setActiveSection('tasks');
+              }}
+              onInspectTaskRipple={handleInspectRippleFromTasks}
+              onInspectDisruption={(disruptionId) => {
+                setRippleDisruptionId(disruptionId);
+                setFocusedRippleTaskId(null);
+                setFocusedRippleApprovalId(null);
+                setRippleOrigin('nav');
+                setActiveSection('ripple');
+              }}
+              onSimulateDisruption={(disruptionId) => {
+                setSimulatorDisruptionId(disruptionId);
+                setRippleDisruptionId(disruptionId);
+                setActiveSection('simulator');
+                showToast('Loaded disruption into Foresight');
+              }}
+              onOpenIntelligence={() => handleSelectNavSection('intelligence')}
+            />
           )}
         </div>
 
